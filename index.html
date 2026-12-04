@@ -899,6 +899,24 @@ kbd { background: var(--card2); border: 1px solid var(--border); border-bottom-w
     .paper { padding: 0; border-radius: 0; }
     .paper--modern .cv-head { margin: 0 0 14px; padding: 22px 24px; }
 }
+/* Languages */
+.lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.lang-opt { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card2); color: var(--text); font: inherit; cursor: pointer; text-align: start; transition: border-color .15s, transform .15s; }
+.lang-opt:hover { border-color: var(--accent); transform: translateY(-1px); }
+.lang-opt .lc { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .78rem; background: rgba(var(--accent-rgb), .16); color: var(--accent); }
+.lang-opt.on { border-color: var(--accent); background: rgba(var(--accent-rgb), .12); }
+.lang-opt.on .lc { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+.lang-wrap { position: relative; }
+.lang-menu { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 60; min-width: 190px; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.35); display: grid; gap: 4px; }
+.lang-menu[hidden] { display: none; }
+.lang-menu .lang-opt { padding: 8px 10px; }
+html[dir="rtl"] .sidebar { border-right: 0; border-left: 1px solid var(--border); }
+html[dir="rtl"] body::before { left: calc((100vw - 250px) / 2); }
+html[dir="rtl"] .fab { right: auto; left: 22px; }
+html[dir="rtl"] .dot { margin-right: 0; margin-left: 8px; }
+html[dir="rtl"] kbd { direction: ltr; unicode-bidi: isolate; }
+html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir="rtl"] input[type="tel"] { direction: ltr; text-align: right; }
+@media (max-width: 860px) { html[dir="rtl"] body::before { left: 50%; } html[dir="rtl"] .fab { left: 16px; right: auto; } html[dir="rtl"] .sidebar { border-left: 0; } .lang-btn-text { display: none; } }
 </style>
 </head>
 
@@ -1016,6 +1034,7 @@ kbd { background: var(--card2); border: 1px solid var(--border); border-bottom-w
             <h1 id="pageTitle">Dashboard</h1>
             <div class="topbar-right">
                 <button class="search-btn" id="searchBtn" type="button" aria-label="Search Nexora"><span aria-hidden="true">🔍</span><span class="st">Search</span><kbd>Ctrl K</kbd></button>
+                <div class="lang-wrap"><button class="search-btn" id="langBtn" type="button" aria-label="Language" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true">🌐</span><span class="st" id="langBtnLbl">EN</span></button><div class="lang-menu" id="langMenu" hidden></div></div>
                 <span class="date-chip" id="dateChip"></span>
             </div>
         </div>
@@ -1523,6 +1542,11 @@ kbd { background: var(--card2); border: 1px solid var(--border); border-bottom-w
                 <label for="currencySel">Currency</label>
                 <select id="currencySel" style="max-width:320px"></select>
             </div>
+            <div class="card" id="langCard">
+                <h2>Language</h2>
+                <p>Choose the language of Nexora. Your data stays the same.</p>
+                <div class="lang-grid" id="langGrid"></div>
+            </div>
             <div class="card">
                 <h2>Welcome tour</h2>
                 <p>A quick guide to what Nexora can do. Great for showing the app to a friend.</p>
@@ -1620,6 +1644,466 @@ kbd { background: var(--card2); border: 1px solid var(--border); border-bottom-w
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* Nexora languages. Rows: [English, اردو, Roman Urdu, العربية, हिन्दी, Español] */
+var LANGS = [
+    { c: "en", n: "English", s: "EN", loc: "en-GB" },
+    { c: "ur", n: "اردو", s: "اُ", loc: "ur-PK", rtl: true },
+    { c: "rur", n: "Roman Urdu", s: "RU", loc: "en-GB" },
+    { c: "ar", n: "العربية", s: "ع", loc: "ar-EG-u-nu-latn", rtl: true },
+    { c: "hi", n: "हिन्दी", s: "हि", loc: "hi-IN" },
+    { c: "es", n: "Español", s: "ES", loc: "es-ES" }
+];
+var LANG = "en";
+try { LANG = localStorage.getItem("nexoraLang") || "en"; } catch (e) { }
+if (!LANGS.some(function (l) { return l.c === LANG; })) LANG = "en";
+function LANGINFO() { return LANGS.filter(function (l) { return l.c === LANG; })[0]; }
+function LOCALE() { return LANGINFO().loc; }
+var LANG_ROWS = [
+    ["Undo", "واپس کریں", "Wapis karein", "تراجع", "पूर्ववत करें", "Deshacer"],
+    ["Achievements", "کامیابیاں", "Kamyabiyan", "الإنجازات", "उपलब्धियाँ", "Logros"],
+    ["Keyboard shortcuts", "کی بورڈ شارٹ کٹ", "Keyboard shortcuts", "اختصارات لوحة المفاتيح", "कीबोर्ड शॉर्टकट", "Atajos de teclado"],
+    ["Quick add", "فوری شامل کریں", "Foran add karein", "إضافة سريعة", "त्वरित जोड़ें", "Añadir rápido"],
+    ["Search", "تلاش", "Search", "بحث", "खोजें", "Buscar"],
+    ["This help", "یہ مدد", "Ye madad", "هذه المساعدة", "यह सहायता", "Esta ayuda"],
+    ["Close a window", "ونڈو بند کریں", "Window band karein", "إغلاق النافذة", "विंडो बंद करें", "Cerrar ventana"],
+    ["Dashboard", "ڈیش بورڈ", "Dashboard", "لوحة التحكم", "डैशबोर्ड", "Panel"],
+    ["Tasks", "کام", "Kaam", "المهام", "कार्य", "Tareas"],
+    ["Reminders", "یاد دہانیاں", "Yaad dahaniyan", "التذكيرات", "अनुस्मारक", "Recordatorios"],
+    ["Calendar", "کیلنڈر", "Calendar", "التقويم", "कैलेंडर", "Calendario"],
+    ["Habits", "عادتیں", "Aadatein", "العادات", "आदतें", "Hábitos"],
+    ["Expenses", "اخراجات", "Akhrajat", "المصروفات", "खर्चे", "Gastos"],
+    ["Notes", "نوٹس", "Notes", "الملاحظات", "नोट्स", "Notas"],
+    ["Focus", "توجہ", "Focus", "التركيز", "फ़ोकस", "Enfoque"],
+    ["Settings", "ترتیبات", "Settings", "الإعدادات", "सेटिंग्स", "Ajustes"],
+    ["✅ Task", "✅ کام", "✅ Kaam", "✅ مهمة", "✅ कार्य", "✅ Tarea"],
+    ["📝 Note", "📝 نوٹ", "📝 Note", "📝 ملاحظة", "📝 नोट", "📝 Nota"],
+    ["💰 Expense", "💰 خرچ", "💰 Kharcha", "💰 مصروف", "💰 खर्च", "💰 Gasto"],
+    ["What needs to be done?", "کیا کرنا ہے؟", "Kya karna hai?", "ما الذي يجب إنجازه؟", "क्या करना है?", "¿Qué hay que hacer?"],
+    ["Priority", "ترجیح", "Tarjeeh", "الأولوية", "प्राथमिकता", "Prioridad"],
+    ["Low", "کم", "Kam", "منخفضة", "कम", "Baja"],
+    ["Medium", "درمیانی", "Darmiyani", "متوسطة", "मध्यम", "Media"],
+    ["High", "زیادہ", "Zyada", "عالية", "उच्च", "Alta"],
+    ["Due (optional)", "آخری تاریخ (اختیاری)", "Akhri tareekh (optional)", "الموعد (اختياري)", "नियत तिथि (वैकल्पिक)", "Vence (opcional)"],
+    ["Title", "عنوان", "Title", "العنوان", "शीर्षक", "Título"],
+    ["Note", "نوٹ", "Note", "ملاحظة", "नोट", "Nota"],
+    ["Amount", "رقم", "Raqam", "المبلغ", "राशि", "Importe"],
+    ["Category", "زمرہ", "Category", "الفئة", "श्रेणी", "Categoría"],
+    ["Note (optional)", "نوٹ (اختیاری)", "Note (optional)", "ملاحظة (اختياري)", "नोट (वैकल्पिक)", "Nota (opcional)"],
+    ["Add", "شامل کریں", "Add karein", "إضافة", "जोड़ें", "Añadir"],
+    ["Nexora is locked", "Nexora مقفل ہے", "Nexora lock hai", "Nexora مقفل", "Nexora लॉक है", "Nexora está bloqueado"],
+    ["Enter your PIN to continue.", "جاری رکھنے کے لیے اپنا پن درج کریں۔", "Aage barhne ke liye apna PIN likhein.", "أدخل رمز PIN للمتابعة.", "जारी रखने के लिए अपना पिन डालें।", "Introduce tu PIN para continuar."],
+    ["Unlock", "کھولیں", "Unlock karein", "فتح", "अनलॉक करें", "Desbloquear"],
+    ["Forgot PIN?", "پن بھول گئے؟", "PIN bhool gaye?", "نسيت الرمز؟", "पिन भूल गए?", "¿Olvidaste el PIN?"],
+    ["Smart Workspace", "اسمارٹ ورک اسپیس", "Smart Workspace", "مساحة عمل ذكية", "स्मार्ट वर्कस्पेस", "Espacio de trabajo inteligente"],
+    ["Plan", "منصوبہ", "Plan", "التخطيط", "योजना", "Planificar"],
+    ["Life", "زندگی", "Zindagi", "الحياة", "जीवन", "Vida"],
+    ["Career", "کیریئر", "Career", "المسار المهني", "करियर", "Carrera"],
+    ["Smart Profile", "اسمارٹ پروفائل", "Smart Profile", "الملف الذكي", "स्मार्ट प्रोफ़ाइल", "Perfil inteligente"],
+    ["CV Builder", "سی وی بنائیں", "CV Builder", "منشئ السيرة الذاتية", "सीवी बिल्डर", "Creador de CV"],
+    ["Writer", "تحریر", "Writer", "الكاتب", "लेखक", "Redactor"],
+    ["More", "مزید", "Mazeed", "المزيد", "और", "Más"],
+    ["Made with ❤️", "❤️ سے بنایا گیا", "❤️ se banaya gaya", "صُنع بـ ❤️", "❤️ से बनाया गया", "Hecho con ❤️"],
+    ["Profile", "پروفائل", "Profile", "الملف الشخصي", "प्रोफ़ाइल", "Perfil"],
+    ["You have no pending tasks. Add one, or enjoy the calm!", "کوئی کام باقی نہیں۔ نیا شامل کریں، یا سکون سے لطف اٹھائیں!", "Koi kaam baqi nahi. Naya add karein, ya sukoon enjoy karein!", "لا توجد مهام معلّقة. أضف مهمة أو استمتع بالهدوء!", "कोई कार्य लंबित नहीं। नया जोड़ें, या शांति का आनंद लें!", "No tienes tareas pendientes. ¡Añade una o disfruta la calma!"],
+    ["+ New task", "+ نیا کام", "+ Naya kaam", "+ مهمة جديدة", "+ नया कार्य", "+ Nueva tarea"],
+    ["Write a message", "پیغام لکھیں", "Message likhein", "اكتب رسالة", "संदेश लिखें", "Escribir un mensaje"],
+    ["Pending tasks", "باقی کام", "Baqi kaam", "المهام المعلّقة", "लंबित कार्य", "Tareas pendientes"],
+    ["Completed", "مکمل", "Mukammal", "مكتملة", "पूर्ण", "Completadas"],
+    ["Upcoming reminders", "آنے والی یاد دہانیاں", "Aane wali yaad dahaniyan", "التذكيرات القادمة", "आगामी अनुस्मारक", "Próximos recordatorios"],
+    ["Habits done today", "آج مکمل عادتیں", "Aaj ki mukammal aadatein", "العادات المنجزة اليوم", "आज पूरी हुई आदतें", "Hábitos de hoy"],
+    ["Spent this month", "اس ماہ کا خرچ", "Is mahine ka kharcha", "المصروف هذا الشهر", "इस महीने का खर्च", "Gastado este mes"],
+    ["Focus sessions today", "آج کے فوکس سیشن", "Aaj ke focus sessions", "جلسات التركيز اليوم", "आज के फ़ोकस सत्र", "Sesiones de enfoque hoy"],
+    ["This week", "اس ہفتے", "Is hafte", "هذا الأسبوع", "इस सप्ताह", "Esta semana"],
+    ["Weekly review", "ہفتہ وار جائزہ", "Hafta war jaiza", "المراجعة الأسبوعية", "साप्ताहिक समीक्षा", "Resumen semanal"],
+    ["Your last 7 days at a glance.", "آپ کے پچھلے 7 دن ایک نظر میں۔", "Aap ke pichle 7 din ek nazar mein.", "أيامك السبعة الأخيرة بنظرة.", "आपके पिछले 7 दिन एक नज़र में।", "Tus últimos 7 días de un vistazo."],
+    ["Habits completed", "مکمل عادتیں", "Mukammal aadatein", "العادات المكتملة", "पूरी हुई आदतें", "Hábitos completados"],
+    ["Money spent", "خرچ شدہ رقم", "Kharch hui raqam", "المبلغ المصروف", "खर्च की गई राशि", "Dinero gastado"],
+    ["Today's habits", "آج کی عادتیں", "Aaj ki aadatein", "عادات اليوم", "आज की आदतें", "Hábitos de hoy"],
+    ["No habits yet.", "ابھی کوئی عادت نہیں۔", "Abhi koi aadat nahi.", "لا عادات بعد.", "अभी कोई आदत नहीं।", "Aún no hay hábitos."],
+    ["Add a habit", "عادت شامل کریں", "Aadat add karein", "أضف عادة", "आदत जोड़ें", "Añadir un hábito"],
+    ["Up next", "اگلا", "Agla", "التالي", "आगे", "A continuación"],
+    ["Nothing pending right now 🎉", "فی الحال کچھ باقی نہیں 🎉", "Abhi kuch baqi nahi 🎉", "لا شيء معلّق الآن 🎉", "अभी कुछ लंबित नहीं 🎉", "Nada pendiente ahora 🎉"],
+    ["My Profile", "میرا پروفائل", "Mera Profile", "ملفي الشخصي", "मेरी प्रोफ़ाइल", "Mi perfil"],
+    ["Save your details once and reuse them anywhere. Tap the copy button next to any field.", "اپنی تفصیلات ایک بار محفوظ کریں اور کہیں بھی استعمال کریں۔ کسی بھی خانے کے ساتھ کاپی بٹن دبائیں۔", "Apni details ek baar save karein aur kahin bhi use karein. Kisi bhi field ke saath copy button dabayein.", "احفظ بياناتك مرة واحدة وأعد استخدامها في أي مكان. اضغط زر النسخ بجانب أي حقل.", "अपना विवरण एक बार सहेजें और कहीं भी उपयोग करें। किसी भी फ़ील्ड के पास कॉपी बटन दबाएँ।", "Guarda tus datos una vez y úsalos donde quieras. Pulsa el botón de copiar junto a cada campo."],
+    ["Full name", "پورا نام", "Poora naam", "الاسم الكامل", "पूरा नाम", "Nombre completo"],
+    ["Email", "ای میل", "Email", "البريد الإلكتروني", "ईमेल", "Correo electrónico"],
+    ["Phone (optional)", "فون (اختیاری)", "Phone (optional)", "الهاتف (اختياري)", "फ़ोन (वैकल्पिक)", "Teléfono (opcional)"],
+    ["Address (optional)", "پتہ (اختیاری)", "Address (optional)", "العنوان (اختياري)", "पता (वैकल्पिक)", "Dirección (opcional)"],
+    ["City (optional)", "شہر (اختیاری)", "Sheher (optional)", "المدينة (اختياري)", "शहर (वैकल्पिक)", "Ciudad (opcional)"],
+    ["Date of birth (optional)", "تاریخ پیدائش (اختیاری)", "Tareekh-e-paidaish (optional)", "تاريخ الميلاد (اختياري)", "जन्म तिथि (वैकल्पिक)", "Fecha de nacimiento (opcional)"],
+    ["Education (optional)", "تعلیم (اختیاری)", "Taleem (optional)", "التعليم (اختياري)", "शिक्षा (वैकल्पिक)", "Educación (opcional)"],
+    ["LinkedIn / website (optional)", "لنکڈ اِن / ویب سائٹ (اختیاری)", "LinkedIn / website (optional)", "لينكد إن / موقع (اختياري)", "लिंक्डइन / वेबसाइट (वैकल्पिक)", "LinkedIn / web (opcional)"],
+    ["Save profile", "پروفائل محفوظ کریں", "Profile save karein", "حفظ الملف", "प्रोफ़ाइल सहेजें", "Guardar perfil"],
+    ["Copy all details", "تمام تفصیلات کاپی کریں", "Tamam details copy karein", "نسخ كل البيانات", "सारा विवरण कॉपी करें", "Copiar todos los datos"],
+    ["Clear", "صاف کریں", "Saaf karein", "مسح", "साफ़ करें", "Borrar"],
+    ["Try Smart Autofill", "اسمارٹ آٹو فل آزمائیں", "Smart Autofill try karein", "جرّب الملء التلقائي", "स्मार्ट ऑटोफ़िल आज़माएँ", "Prueba el autocompletado"],
+    ["This sample form shows how Nexora fills details from your saved profile.", "یہ نمونہ فارم دکھاتا ہے کہ Nexora آپ کے محفوظ پروفائل سے تفصیلات کیسے بھرتا ہے۔", "Ye sample form dikhata hai ke Nexora aap ke saved profile se details kaise bharta hai.", "يوضح هذا النموذج كيف يملأ Nexora البيانات من ملفك المحفوظ.", "यह नमूना फ़ॉर्म दिखाता है कि Nexora आपकी सहेजी प्रोफ़ाइल से विवरण कैसे भरता है।", "Este formulario de ejemplo muestra cómo Nexora rellena tus datos guardados."],
+    ["Phone", "فون", "Phone", "الهاتف", "फ़ोन", "Teléfono"],
+    ["Address", "پتہ", "Address", "العنوان", "पता", "Dirección"],
+    ["Autofill from saved profile", "محفوظ پروفائل سے خود بھریں", "Saved profile se autofill karein", "ملء تلقائي من الملف المحفوظ", "सहेजी प्रोफ़ाइल से ऑटोफ़िल", "Autocompletar desde el perfil"],
+    ["Reset form", "فارم ری سیٹ کریں", "Form reset karein", "إعادة تعيين النموذج", "फ़ॉर्म रीसेट करें", "Restablecer formulario"],
+    ["New task", "نیا کام", "Naya kaam", "مهمة جديدة", "नया कार्य", "Nueva tarea"],
+    ["Due date", "آخری تاریخ", "Akhri tareekh", "تاريخ الاستحقاق", "नियत तिथि", "Fecha límite"],
+    ["Repeat", "دہرائیں", "Dohrayein", "تكرار", "दोहराएँ", "Repetir"],
+    ["Never", "کبھی نہیں", "Kabhi nahi", "أبدًا", "कभी नहीं", "Nunca"],
+    ["Every day", "ہر روز", "Har roz", "كل يوم", "हर दिन", "Cada día"],
+    ["Every week", "ہر ہفتے", "Har hafte", "كل أسبوع", "हर सप्ताह", "Cada semana"],
+    ["Every month", "ہر مہینے", "Har mahine", "كل شهر", "हर महीने", "Cada mes"],
+    ["Cancel", "منسوخ کریں", "Cancel", "إلغاء", "रद्द करें", "Cancelar"],
+    ["Add a task to start tracking progress", "پیش رفت دیکھنے کے لیے کام شامل کریں", "Progress dekhne ke liye kaam add karein", "أضف مهمة لبدء تتبع التقدم", "प्रगति देखने के लिए कार्य जोड़ें", "Añade una tarea para ver tu progreso"],
+    ["All", "سب", "Sab", "الكل", "सभी", "Todas"],
+    ["Active", "فعال", "Active", "نشطة", "सक्रिय", "Activas"],
+    ["Done", "مکمل", "Mukammal", "منجزة", "पूर्ण", "Hechas"],
+    ["No tasks yet. Add your first one above.", "ابھی کوئی کام نہیں۔ اوپر اپنا پہلا کام شامل کریں۔", "Abhi koi kaam nahi. Upar apna pehla kaam add karein.", "لا مهام بعد. أضف أول مهمة بالأعلى.", "अभी कोई कार्य नहीं। ऊपर पहला कार्य जोड़ें।", "Aún no hay tareas. Añade la primera arriba."],
+    ["Clear completed", "مکمل شدہ صاف کریں", "Mukammal kaam saaf karein", "مسح المكتملة", "पूर्ण कार्य हटाएँ", "Borrar completadas"],
+    ["Remind me to", "مجھے یاد دلائیں", "Mujhe yaad dilayein", "ذكّرني أن", "मुझे याद दिलाएँ", "Recuérdame"],
+    ["When", "کب", "Kab", "متى", "कब", "Cuándo"],
+    ["Notifications", "اطلاعات", "Notifications", "الإشعارات", "सूचनाएँ", "Notificaciones"],
+    ["Turn on notifications", "اطلاعات آن کریں", "Notifications on karein", "تفعيل الإشعارات", "सूचनाएँ चालू करें", "Activar notificaciones"],
+    ["No reminders yet. Add one above.", "ابھی کوئی یاد دہانی نہیں۔ اوپر شامل کریں۔", "Abhi koi yaad dahani nahi. Upar add karein.", "لا تذكيرات بعد. أضف واحدًا بالأعلى.", "अभी कोई अनुस्मारक नहीं। ऊपर जोड़ें।", "Aún no hay recordatorios. Añade uno arriba."],
+    ["Today", "آج", "Aaj", "اليوم", "आज", "Hoy"],
+    ["Task due", "کام کی آخری تاریخ", "Kaam ki akhri tareekh", "موعد مهمة", "कार्य की नियत तिथि", "Tarea pendiente"],
+    ["Reminder", "یاد دہانی", "Yaad dahani", "تذكير", "अनुस्मारक", "Recordatorio"],
+    ["Habit done", "عادت مکمل", "Aadat mukammal", "عادة منجزة", "आदत पूरी", "Hábito hecho"],
+    ["Spending", "خرچ", "Kharcha", "الإنفاق", "खर्च", "Gasto"],
+    ["Tasks due", "واجب الادا کام", "Akhri tareekh wale kaam", "المهام المستحقة", "नियत कार्य", "Tareas con fecha"],
+    ["No tasks due.", "کوئی کام واجب نہیں۔", "Koi kaam due nahi.", "لا مهام مستحقة.", "कोई कार्य नियत नहीं।", "Sin tareas pendientes."],
+    ["No reminders.", "کوئی یاد دہانی نہیں۔", "Koi yaad dahani nahi.", "لا تذكيرات.", "कोई अनुस्मारक नहीं।", "Sin recordatorios."],
+    ["Habits done", "مکمل عادتیں", "Mukammal aadatein", "العادات المنجزة", "पूरी आदतें", "Hábitos hechos"],
+    ["No habits ticked.", "کوئی عادت نشان زد نہیں۔", "Koi aadat tick nahi.", "لا عادات مُعلَّمة.", "कोई आदत चिह्नित नहीं।", "Ningún hábito marcado."],
+    ["Money", "رقم", "Paisa", "المال", "पैसा", "Dinero"],
+    ["No transactions.", "کوئی لین دین نہیں۔", "Koi len den nahi.", "لا معاملات.", "कोई लेन-देन नहीं।", "Sin movimientos."],
+    ["New habit", "نئی عادت", "Nayi aadat", "عادة جديدة", "नई आदत", "Nuevo hábito"],
+    ["Icon", "آئیکن", "Icon", "أيقونة", "आइकन", "Icono"],
+    ["💧 Water", "💧 پانی", "💧 Paani", "💧 ماء", "💧 पानी", "💧 Agua"],
+    ["📚 Study", "📚 پڑھائی", "📚 Parhai", "📚 دراسة", "📚 पढ़ाई", "📚 Estudio"],
+    ["🕌 Prayer", "🕌 نماز", "🕌 Namaz", "🕌 صلاة", "🕌 प्रार्थना", "🕌 Oración"],
+    ["🏃 Exercise", "🏃 ورزش", "🏃 Warzish", "🏃 رياضة", "🏃 व्यायाम", "🏃 Ejercicio"],
+    ["😴 Sleep", "😴 نیند", "😴 Neend", "😴 نوم", "😴 नींद", "😴 Sueño"],
+    ["🥗 Healthy food", "🥗 صحت بخش خوراک", "🥗 Sehatmand khana", "🥗 طعام صحي", "🥗 स्वस्थ भोजन", "🥗 Comida sana"],
+    ["✍️ Writing", "✍️ لکھنا", "✍️ Likhna", "✍️ كتابة", "✍️ लेखन", "✍️ Escritura"],
+    ["💻 Coding", "💻 کوڈنگ", "💻 Coding", "💻 برمجة", "💻 कोडिंग", "💻 Programación"],
+    ["⭐ Other", "⭐ دیگر", "⭐ Dusra", "⭐ أخرى", "⭐ अन्य", "⭐ Otro"],
+    ["Add your first habit to get started", "شروع کرنے کے لیے اپنی پہلی عادت شامل کریں", "Shuru karne ke liye apni pehli aadat add karein", "أضف أول عادة للبدء", "शुरू करने के लिए पहली आदत जोड़ें", "Añade tu primer hábito para empezar"],
+    ["No habits yet. Add one above, then tap today's day to tick it off.", "ابھی کوئی عادت نہیں۔ اوپر شامل کریں، پھر آج کے دن پر دبا کر نشان لگائیں۔", "Abhi koi aadat nahi. Upar add karein, phir aaj ke din par tap karke tick karein.", "لا عادات بعد. أضف واحدة ثم اضغط على يوم اليوم لتعليمها.", "अभी कोई आदत नहीं। ऊपर जोड़ें, फिर आज के दिन पर टैप करके चिह्नित करें।", "Aún no hay hábitos. Añade uno y toca el día de hoy para marcarlo."],
+    ["Type", "قسم", "Qism", "النوع", "प्रकार", "Tipo"],
+    ["Expense", "خرچ", "Kharcha", "مصروف", "खर्च", "Gasto"],
+    ["Income", "آمدن", "Aamdan", "دخل", "आय", "Ingreso"],
+    ["Amount (Rs)", "رقم (روپے)", "Raqam (Rs)", "المبلغ (روبية)", "राशि (रुपये)", "Importe (Rs)"],
+    ["🍔 Food", "🍔 کھانا", "🍔 Khana", "🍔 طعام", "🍔 भोजन", "🍔 Comida"],
+    ["🚌 Transport", "🚌 سفر", "🚌 Transport", "🚌 مواصلات", "🚌 परिवहन", "🚌 Transporte"],
+    ["💡 Bills", "💡 بل", "💡 Bills", "💡 فواتير", "💡 बिल", "💡 Facturas"],
+    ["🛍️ Shopping", "🛍️ خریداری", "🛍️ Shopping", "🛍️ تسوق", "🛍️ खरीदारी", "🛍️ Compras"],
+    ["📚 Education", "📚 تعلیم", "📚 Taleem", "📚 تعليم", "📚 शिक्षा", "📚 Educación"],
+    ["💊 Health", "💊 صحت", "💊 Sehat", "💊 صحة", "💊 स्वास्थ्य", "💊 Salud"],
+    ["🎬 Fun", "🎬 تفریح", "🎬 Tafreeh", "🎬 ترفيه", "🎬 मनोरंजन", "🎬 Ocio"],
+    ["📦 Other", "📦 دیگر", "📦 Dusra", "📦 أخرى", "📦 अन्य", "📦 Otros"],
+    ["Date", "تاریخ", "Tareekh", "التاريخ", "तारीख", "Fecha"],
+    ["Month", "مہینہ", "Mahina", "الشهر", "महीना", "Mes"],
+    ["Download CSV", "CSV ڈاؤن لوڈ کریں", "CSV download karein", "تنزيل CSV", "CSV डाउनलोड करें", "Descargar CSV"],
+    ["Report (PDF)", "رپورٹ (PDF)", "Report (PDF)", "تقرير (PDF)", "रिपोर्ट (PDF)", "Informe (PDF)"],
+    ["Spent", "خرچ ہوا", "Kharch hua", "المصروف", "खर्च हुआ", "Gastado"],
+    ["Balance", "بیلنس", "Balance", "الرصيد", "शेष", "Saldo"],
+    ["Monthly budget", "ماہانہ بجٹ", "Mahana budget", "الميزانية الشهرية", "मासिक बजट", "Presupuesto mensual"],
+    ["Set", "مقرر کریں", "Set karein", "تعيين", "सेट करें", "Fijar"],
+    ["Remove", "ہٹائیں", "Hatayein", "إزالة", "हटाएँ", "Quitar"],
+    ["Set a monthly budget to see how much you have left.", "کتنی رقم بچی ہے دیکھنے کے لیے ماہانہ بجٹ مقرر کریں۔", "Kitni raqam bachi hai dekhne ke liye mahana budget set karein.", "حدّد ميزانية شهرية لترى المتبقي.", "कितना बचा है देखने के लिए मासिक बजट सेट करें।", "Fija un presupuesto mensual para ver cuánto te queda."],
+    ["Last 6 months", "پچھلے 6 مہینے", "Pichle 6 mahine", "آخر 6 أشهر", "पिछले 6 महीने", "Últimos 6 meses"],
+    ["Money spent each month.", "ہر مہینے کا خرچ۔", "Har mahine ka kharcha.", "المصروف في كل شهر.", "हर महीने का खर्च।", "Dinero gastado cada mes."],
+    ["Where your money went", "آپ کا پیسہ کہاں گیا", "Aap ka paisa kahan gaya", "أين ذهب مالك", "आपका पैसा कहाँ गया", "En qué se fue tu dinero"],
+    ["No spending recorded for this month.", "اس ماہ کوئی خرچ درج نہیں۔", "Is mahine koi kharcha darj nahi.", "لا إنفاق مسجّل هذا الشهر.", "इस महीने कोई खर्च दर्ज नहीं।", "Sin gastos registrados este mes."],
+    ["Transactions", "لین دین", "Len den", "المعاملات", "लेन-देन", "Movimientos"],
+    ["Nothing here yet. Add your first entry above.", "یہاں ابھی کچھ نہیں۔ اوپر پہلی اندراج شامل کریں۔", "Yahan abhi kuch nahi. Upar pehli entry add karein.", "لا شيء هنا بعد. أضف أول إدخال بالأعلى.", "यहाँ अभी कुछ नहीं। ऊपर पहली प्रविष्टि जोड़ें।", "Nada aún. Añade tu primera entrada arriba."],
+    ["New note", "نیا نوٹ", "Naya note", "ملاحظة جديدة", "नया नोट", "Nueva nota"],
+    ["Colour", "رنگ", "Rang", "اللون", "रंग", "Color"],
+    ["Default", "ڈیفالٹ", "Default", "افتراضي", "डिफ़ॉल्ट", "Predeterminado"],
+    ["Purple", "جامنی", "Jamni", "بنفسجي", "बैंगनी", "Morado"],
+    ["Blue", "نیلا", "Neela", "أزرق", "नीला", "Azul"],
+    ["Green", "سبز", "Sabz", "أخضر", "हरा", "Verde"],
+    ["Amber", "عنبر", "Amber", "عنبري", "एम्बर", "Ámbar"],
+    ["Red", "سرخ", "Surkh", "أحمر", "लाल", "Rojo"],
+    ["Pink", "گلابی", "Gulabi", "وردي", "गुलाबी", "Rosa"],
+    ["Orange", "نارنجی", "Narangi", "برتقالي", "नारंगी", "Naranja"],
+    ["Tags (comma separated)", "ٹیگز (کاما سے الگ)", "Tags (comma se alag)", "الوسوم (مفصولة بفاصلة)", "टैग (अल्पविराम से अलग)", "Etiquetas (separadas por comas)"],
+    ["Pin this note to the top", "اس نوٹ کو اوپر پن کریں", "Is note ko upar pin karein", "تثبيت هذه الملاحظة بالأعلى", "इस नोट को ऊपर पिन करें", "Fijar esta nota arriba"],
+    ["Save note", "نوٹ محفوظ کریں", "Note save karein", "حفظ الملاحظة", "नोट सहेजें", "Guardar nota"],
+    ["Cancel edit", "ترمیم منسوخ کریں", "Edit cancel karein", "إلغاء التعديل", "संपादन रद्द करें", "Cancelar edición"],
+    ["No notes yet. Write your first note above.", "ابھی کوئی نوٹ نہیں۔ اوپر پہلا نوٹ لکھیں۔", "Abhi koi note nahi. Upar pehla note likhein.", "لا ملاحظات بعد. اكتب أول ملاحظة بالأعلى.", "अभी कोई नोट नहीं। ऊपर पहला नोट लिखें।", "Aún no hay notas. Escribe la primera arriba."],
+    ["Build your CV", "اپنا سی وی بنائیں", "Apna CV banayein", "أنشئ سيرتك الذاتية", "अपना सीवी बनाएँ", "Crea tu CV"],
+    ["Your name and contact details come from your Smart Profile. Fill in the rest and your CV updates live.", "آپ کا نام اور رابطے کی تفصیلات اسمارٹ پروفائل سے آتی ہیں۔ باقی بھریں، سی وی ساتھ ساتھ بدلتا ہے۔", "Aap ka naam aur contact details Smart Profile se aati hain. Baqi bharein, CV saath saath update hota hai.", "اسمك وبيانات التواصل تأتي من ملفك الذكي. املأ الباقي وتتحدث السيرة مباشرة.", "आपका नाम और संपर्क विवरण स्मार्ट प्रोफ़ाइल से आते हैं। बाकी भरें, सीवी तुरंत अपडेट होगा।", "Tu nombre y contacto vienen de tu Perfil inteligente. Rellena el resto y el CV se actualiza al instante."],
+    ["Edit profile details", "پروفائل کی تفصیلات بدلیں", "Profile details badlein", "تعديل بيانات الملف", "प्रोफ़ाइल विवरण बदलें", "Editar datos del perfil"],
+    ["Job title / headline", "ملازمت کا عنوان", "Job title / headline", "المسمى الوظيفي", "पद / शीर्षक", "Puesto / titular"],
+    ["Short summary", "مختصر خلاصہ", "Mukhtasar khulasa", "ملخص قصير", "संक्षिप्त सारांश", "Resumen breve"],
+    ["Skills (separate with commas)", "مہارتیں (کاما سے الگ کریں)", "Maharatein (comma se alag karein)", "المهارات (افصل بفواصل)", "कौशल (अल्पविराम से अलग)", "Habilidades (separadas por comas)"],
+    ["Languages (separate with commas)", "زبانیں (کاما سے الگ کریں)", "Zubanein (comma se alag karein)", "اللغات (افصل بفواصل)", "भाषाएँ (अल्पविराम से अलग)", "Idiomas (separados por comas)"],
+    ["Experience", "تجربہ", "Tajurba", "الخبرة", "अनुभव", "Experiencia"],
+    ["+ Add", "+ شامل کریں", "+ Add", "+ إضافة", "+ जोड़ें", "+ Añadir"],
+    ["Nothing added yet.", "ابھی کچھ شامل نہیں کیا۔", "Abhi kuch add nahi kiya.", "لم يُضف شيء بعد.", "अभी कुछ नहीं जोड़ा।", "Nada añadido aún."],
+    ["Education", "تعلیم", "Taleem", "التعليم", "शिक्षा", "Educación"],
+    ["Projects", "پروجیکٹس", "Projects", "المشاريع", "प्रोजेक्ट", "Proyectos"],
+    ["Certificates", "اسناد", "Certificates", "الشهادات", "प्रमाणपत्र", "Certificados"],
+    ["Show on CV", "سی وی پر دکھائیں", "CV par dikhayein", "إظهار في السيرة", "सीवी पर दिखाएँ", "Mostrar en el CV"],
+    ["Choose which contact details appear. Your home address is hidden by default, for your safety.", "منتخب کریں کون سی رابطہ تفصیلات نظر آئیں۔ حفاظت کے لیے آپ کا گھر کا پتہ پہلے سے چھپا ہوتا ہے۔", "Chunein kaun si contact details nazar aayein. Hifazat ke liye ghar ka address default mein chhupa hota hai.", "اختر بيانات التواصل الظاهرة. عنوان منزلك مخفي افتراضيًا لسلامتك.", "चुनें कौन सा संपर्क विवरण दिखे। आपकी सुरक्षा के लिए घर का पता डिफ़ॉल्ट रूप से छिपा है।", "Elige qué datos de contacto se ven. Tu dirección está oculta por defecto, por seguridad."],
+    ["City", "شہر", "Sheher", "المدينة", "शहर", "Ciudad"],
+    ["Full address", "مکمل پتہ", "Mukammal address", "العنوان الكامل", "पूरा पता", "Dirección completa"],
+    ["LinkedIn / website", "لنکڈ اِن / ویب سائٹ", "LinkedIn / website", "لينكد إن / موقع", "लिंक्डइन / वेबसाइट", "LinkedIn / web"],
+    ["Look", "انداز", "Andaz", "المظهر", "रूप", "Aspecto"],
+    ["Template", "ٹیمپلیٹ", "Template", "القالب", "टेम्पलेट", "Plantilla"],
+    ["Classic", "کلاسک", "Classic", "كلاسيكي", "क्लासिक", "Clásica"],
+    ["Modern", "جدید", "Modern", "عصري", "आधुनिक", "Moderna"],
+    ["Minimal", "سادہ", "Minimal", "بسيط", "न्यूनतम", "Minimalista"],
+    ["Black", "سیاہ", "Siyah", "أسود", "काला", "Negro"],
+    ["Live preview", "لائیو پیش منظر", "Live preview", "معاينة مباشرة", "लाइव पूर्वावलोकन", "Vista previa"],
+    ["Print / Save as PDF", "پرنٹ / PDF محفوظ کریں", "Print / PDF save karein", "طباعة / حفظ PDF", "प्रिंट / PDF सहेजें", "Imprimir / Guardar PDF"],
+    ["Tip: save your Smart Profile first, so your name and contact details appear here.", "مشورہ: پہلے اپنا اسمارٹ پروفائل محفوظ کریں تاکہ نام اور تفصیلات یہاں آئیں۔", "Tip: pehle Smart Profile save karein, taake naam aur details yahan aa jayein.", "نصيحة: احفظ ملفك الذكي أولًا ليظهر اسمك وبياناتك هنا.", "सुझाव: पहले स्मार्ट प्रोफ़ाइल सहेजें ताकि नाम और विवरण यहाँ दिखें।", "Consejo: guarda primero tu Perfil inteligente para ver aquí tu nombre y contacto."],
+    ["In the print window, choose \"Save as PDF\" as the destination.", "پرنٹ ونڈو میں منزل کے طور پر \"Save as PDF\" چنیں۔", "Print window mein destination mein \"Save as PDF\" chunein.", "في نافذة الطباعة اختر \"Save as PDF\" كوجهة.", "प्रिंट विंडो में गंतव्य के रूप में \"Save as PDF\" चुनें।", "En la ventana de impresión elige \"Guardar como PDF\"."],
+    ["Your Name", "آپ کا نام", "Aap ka naam", "اسمك", "आपका नाम", "Tu nombre"],
+    ["Message Writer", "پیغام نویس", "Message Writer", "كاتب الرسائل", "संदेश लेखक", "Redactor de mensajes"],
+    ["Pick a template, fill in a few details, and Nexora prepares a ready-to-send message using your profile.", "ٹیمپلیٹ چنیں، چند تفصیلات بھریں، اور Nexora آپ کے پروفائل سے بھیجنے کے لیے تیار پیغام بنا دے گا۔", "Template chunein, chand details bharein, aur Nexora aap ke profile se bhejne ke liye tayyar message bana dega.", "اختر قالبًا واملأ بعض البيانات ويجهّز Nexora رسالة جاهزة للإرسال من ملفك.", "टेम्पलेट चुनें, कुछ विवरण भरें, और Nexora आपकी प्रोफ़ाइल से भेजने योग्य संदेश तैयार करेगा।", "Elige una plantilla, rellena unos datos y Nexora prepara un mensaje listo para enviar con tu perfil."],
+    ["Leave application", "چھٹی کی درخواست", "Chhutti ki darkhwast", "طلب إجازة", "छुट्टी का आवेदन", "Solicitud de permiso"],
+    ["Job application", "ملازمت کی درخواست", "Job ki darkhwast", "طلب وظيفة", "नौकरी का आवेदन", "Solicitud de empleo"],
+    ["Meeting request", "ملاقات کی درخواست", "Meeting ki darkhwast", "طلب اجتماع", "बैठक का अनुरोध", "Solicitud de reunión"],
+    ["Polite complaint", "مہذب شکایت", "Muhazzab shikayat", "شكوى مهذبة", "विनम्र शिकायत", "Queja educada"],
+    ["Thank-you note", "شکریہ کا پیغام", "Shukriya ka paigham", "رسالة شكر", "धन्यवाद संदेश", "Nota de agradecimiento"],
+    ["Addressed to", "مخاطب", "Mukhatib", "موجّه إلى", "संबोधित", "Dirigido a"],
+    ["Reason", "وجہ", "Wajah", "السبب", "कारण", "Motivo"],
+    ["From date", "تاریخ سے", "Tareekh se", "من تاريخ", "से तारीख", "Desde"],
+    ["To date", "تاریخ تک", "Tareekh tak", "إلى تاريخ", "तक तारीख", "Hasta"],
+    ["Tip: save your Smart Profile to add your name and contact details automatically.", "مشورہ: اسمارٹ پروفائل محفوظ کریں تاکہ نام اور تفصیلات خود شامل ہوں۔", "Tip: Smart Profile save karein taake naam aur details khud add ho jayein.", "نصيحة: احفظ ملفك الذكي لإضافة اسمك وبياناتك تلقائيًا.", "सुझाव: स्मार्ट प्रोफ़ाइल सहेजें ताकि नाम और विवरण अपने आप जुड़ें।", "Consejo: guarda tu Perfil inteligente para añadir tu nombre y contacto automáticamente."],
+    ["Your message", "آپ کا پیغام", "Aap ka message", "رسالتك", "आपका संदेश", "Tu mensaje"],
+    ["Copy message", "پیغام کاپی کریں", "Message copy karein", "نسخ الرسالة", "संदेश कॉपी करें", "Copiar mensaje"],
+    ["Open in email", "ای میل میں کھولیں", "Email mein kholein", "فتح في البريد", "ईमेल में खोलें", "Abrir en el correo"],
+    ["Focus Timer", "فوکس ٹائمر", "Focus Timer", "مؤقّت التركيز", "फ़ोकस टाइमर", "Temporizador de enfoque"],
+    ["Work in short, focused sessions with breaks in between.", "درمیان میں وقفوں کے ساتھ مختصر، پرتوجہ سیشنز میں کام کریں۔", "Beech mein breaks ke saath chhote, focused sessions mein kaam karein.", "اعمل بجلسات قصيرة مركّزة مع فواصل.", "बीच में ब्रेक के साथ छोटे, केंद्रित सत्रों में काम करें।", "Trabaja en sesiones cortas y enfocadas con descansos."],
+    ["Focus 25", "فوکس 25", "Focus 25", "تركيز 25", "फ़ोकस 25", "Enfoque 25"],
+    ["Short break 5", "مختصر وقفہ 5", "Chhota break 5", "استراحة قصيرة 5", "छोटा ब्रेक 5", "Descanso corto 5"],
+    ["Long break 15", "لمبا وقفہ 15", "Lamba break 15", "استراحة طويلة 15", "लंबा ब्रेक 15", "Descanso largo 15"],
+    ["Start", "شروع کریں", "Shuru karein", "ابدأ", "शुरू करें", "Iniciar"],
+    ["Reset", "ری سیٹ", "Reset", "إعادة", "रीसेट", "Reiniciar"],
+    ["focus sessions completed today", "آج مکمل فوکس سیشنز", "aaj mukammal focus sessions", "جلسات تركيز مكتملة اليوم", "आज पूरे हुए फ़ोकस सत्र", "sesiones de enfoque hoy"],
+    ["Tip: pick one task from your list, start the timer, and keep your phone away until it rings.", "مشورہ: فہرست سے ایک کام چنیں، ٹائمر شروع کریں، اور گھنٹی بجنے تک فون دور رکھیں۔", "Tip: list se ek kaam chunein, timer shuru karein, aur ghanti bajne tak phone door rakhein.", "نصيحة: اختر مهمة، شغّل المؤقّت، وأبعد هاتفك حتى يرنّ.", "सुझाव: सूची से एक कार्य चुनें, टाइमर शुरू करें, और बजने तक फ़ोन दूर रखें।", "Consejo: elige una tarea, inicia el temporizador y aparta el móvil hasta que suene."],
+    ["Your focus this week", "اس ہفتے آپ کا فوکس", "Is hafte aap ka focus", "تركيزك هذا الأسبوع", "इस सप्ताह आपका फ़ोकस", "Tu enfoque esta semana"],
+    ["Completed focus sessions over the last 7 days.", "پچھلے 7 دنوں کے مکمل فوکس سیشنز۔", "Pichle 7 dinon ke mukammal focus sessions.", "جلسات التركيز المكتملة خلال آخر 7 أيام.", "पिछले 7 दिनों के पूरे फ़ोकस सत्र।", "Sesiones completadas en los últimos 7 días."],
+    ["day streak", "دن کا تسلسل", "din ka silsila", "أيام متتالية", "दिन की लकीर", "días seguidos"],
+    ["sessions this week", "اس ہفتے کے سیشنز", "is hafte ke sessions", "جلسات هذا الأسبوع", "इस सप्ताह के सत्र", "sesiones esta semana"],
+    ["minutes focused", "منٹ توجہ", "minute focus", "دقائق تركيز", "मिनट फ़ोकस", "minutos de enfoque"],
+    ["Install Nexora", "Nexora انسٹال کریں", "Nexora install karein", "ثبّت Nexora", "Nexora इंस्टॉल करें", "Instalar Nexora"],
+    ["Install app", "ایپ انسٹال کریں", "App install karein", "تثبيت التطبيق", "ऐप इंस्टॉल करें", "Instalar app"],
+    ["Share Nexora", "Nexora شیئر کریں", "Nexora share karein", "شارك Nexora", "Nexora शेयर करें", "Compartir Nexora"],
+    ["Show Nexora to a friend or family member. They can open it in any browser and install it too.", "Nexora کسی دوست یا گھر والے کو دکھائیں۔ وہ کسی بھی براؤزر میں کھول کر انسٹال بھی کر سکتے ہیں۔", "Nexora kisi dost ya ghar walay ko dikhayein. Wo kisi bhi browser mein khol kar install bhi kar sakte hain.", "اعرض Nexora على صديق أو قريب. يمكنهم فتحه في أي متصفح وتثبيته.", "Nexora किसी मित्र या परिवार को दिखाएँ। वे किसी भी ब्राउज़र में खोलकर इंस्टॉल भी कर सकते हैं।", "Enseña Nexora a un amigo o familiar. Pueden abrirlo en cualquier navegador e instalarlo."],
+    ["Copy link", "لنک کاپی کریں", "Link copy karein", "نسخ الرابط", "लिंक कॉपी करें", "Copiar enlace"],
+    ["Appearance", "ظاہری شکل", "Zahiri shakal", "المظهر", "रूप-रंग", "Apariencia"],
+    ["Choose how Nexora looks.", "منتخب کریں Nexora کیسا نظر آئے۔", "Chunein Nexora kaisa nazar aaye.", "اختر شكل Nexora.", "चुनें Nexora कैसा दिखे।", "Elige cómo se ve Nexora."],
+    ["🌙 Dark", "🌙 تاریک", "🌙 Dark", "🌙 داكن", "🌙 गहरा", "🌙 Oscuro"],
+    ["☀️ Light", "☀️ روشن", "☀️ Light", "☀️ فاتح", "☀️ हल्का", "☀️ Claro"],
+    ["Accent colour", "نمایاں رنگ", "Numayan rang", "لون التمييز", "मुख्य रंग", "Color de acento"],
+    ["Preferences", "ترجیحات", "Tarjihat", "التفضيلات", "प्राथमिकताएँ", "Preferencias"],
+    ["Choose the currency used for expenses and budgets.", "اخراجات اور بجٹ کے لیے کرنسی منتخب کریں۔", "Akhrajat aur budget ke liye currency chunein.", "اختر العملة للمصروفات والميزانيات.", "खर्चों और बजट के लिए मुद्रा चुनें।", "Elige la moneda para gastos y presupuestos."],
+    ["Currency", "کرنسی", "Currency", "العملة", "मुद्रा", "Moneda"],
+    ["Language", "زبان", "Zuban", "اللغة", "भाषा", "Idioma"],
+    ["Choose the language of Nexora. Your data stays the same.", "Nexora کی زبان منتخب کریں۔ آپ کا ڈیٹا وہی رہتا ہے۔", "Nexora ki zuban chunein. Aap ka data wohi rehta hai.", "اختر لغة Nexora. تبقى بياناتك كما هي.", "Nexora की भाषा चुनें। आपका डेटा वही रहता है।", "Elige el idioma de Nexora. Tus datos no cambian."],
+    ["Welcome tour", "خوش آمدید ٹور", "Welcome tour", "جولة الترحيب", "स्वागत यात्रा", "Tour de bienvenida"],
+    ["A quick guide to what Nexora can do. Great for showing the app to a friend.", "Nexora کیا کر سکتا ہے اس کی مختصر رہنمائی۔ دوست کو دکھانے کے لیے بہترین۔", "Nexora kya kar sakta hai uski mukhtasar rehnumai. Dost ko dikhane ke liye behtareen.", "دليل سريع لما يستطيع Nexora فعله. رائع لعرضه على صديق.", "Nexora क्या कर सकता है इसकी त्वरित गाइड। दोस्त को दिखाने के लिए बढ़िया।", "Una guía rápida de lo que hace Nexora. Ideal para enseñárselo a un amigo."],
+    ["Replay the tour", "ٹور دوبارہ دیکھیں", "Tour dobara dekhein", "إعادة الجولة", "यात्रा फिर देखें", "Repetir el tour"],
+    ["Account & sync", "اکاؤنٹ اور سنک", "Account & sync", "الحساب والمزامنة", "खाता और सिंक", "Cuenta y sincronización"],
+    ["Sign in with Google", "گوگل سے سائن اِن کریں", "Google se sign in karein", "تسجيل الدخول بجوجل", "Google से साइन इन करें", "Iniciar sesión con Google"],
+    ["Sync now", "ابھی سنک کریں", "Abhi sync karein", "زامن الآن", "अभी सिंक करें", "Sincronizar ahora"],
+    ["Sign out", "سائن آؤٹ", "Sign out", "تسجيل الخروج", "साइन आउट", "Cerrar sesión"],
+    ["Security", "سیکیورٹی", "Security", "الأمان", "सुरक्षा", "Seguridad"],
+    ["Lock Nexora with a PIN so nobody can open it on this device while you are away.", "Nexora کو پن سے مقفل کریں تاکہ آپ کی غیر موجودگی میں کوئی اسے نہ کھول سکے۔", "Nexora ko PIN se lock karein taake aap ki ghair mojoodgi mein koi na khol sake.", "اقفل Nexora برمز PIN كي لا يفتحه أحد في غيابك.", "Nexora को पिन से लॉक करें ताकि आपकी अनुपस्थिति में कोई न खोल सके।", "Bloquea Nexora con un PIN para que nadie lo abra en tu ausencia."],
+    ["Set PIN", "پن مقرر کریں", "PIN set karein", "تعيين PIN", "पिन सेट करें", "Crear PIN"],
+    ["Change PIN", "پن بدلیں", "PIN badlein", "تغيير PIN", "पिन बदलें", "Cambiar PIN"],
+    ["Lock now", "ابھی لاک کریں", "Abhi lock karein", "اقفل الآن", "अभी लॉक करें", "Bloquear ahora"],
+    ["Remove PIN", "پن ہٹائیں", "PIN hatayein", "إزالة PIN", "पिन हटाएँ", "Quitar PIN"],
+    ["Save", "محفوظ کریں", "Save", "حفظ", "सहेजें", "Guardar"],
+    ["Auto-lock after being idle", "غیر فعال رہنے پر خود لاک", "Idle rehne par auto-lock", "قفل تلقائي عند عدم النشاط", "निष्क्रिय रहने पर ऑटो-लॉक", "Bloqueo automático por inactividad"],
+    ["1 minute", "1 منٹ", "1 minute", "دقيقة واحدة", "1 मिनट", "1 minuto"],
+    ["5 minutes", "5 منٹ", "5 minutes", "5 دقائق", "5 मिनट", "5 minutos"],
+    ["15 minutes", "15 منٹ", "15 minutes", "15 دقيقة", "15 मिनट", "15 minutos"],
+    ["1 hour", "1 گھنٹہ", "1 ghanta", "ساعة", "1 घंटा", "1 hora"],
+    ["Your data", "آپ کا ڈیٹا", "Aap ka data", "بياناتك", "आपका डेटा", "Tus datos"],
+    ["You have not downloaded a backup yet.", "آپ نے ابھی تک بیک اپ ڈاؤن لوڈ نہیں کیا۔", "Aap ne abhi tak backup download nahi kiya.", "لم تنزّل نسخة احتياطية بعد.", "आपने अभी तक बैकअप डाउनलोड नहीं किया।", "Aún no has descargado una copia de seguridad."],
+    ["Download backup", "بیک اپ ڈاؤن لوڈ کریں", "Backup download karein", "تنزيل نسخة احتياطية", "बैकअप डाउनलोड करें", "Descargar copia"],
+    ["Restore from backup", "بیک اپ سے بحال کریں", "Backup se restore karein", "استعادة من نسخة احتياطية", "बैकअप से पुनर्स्थापित करें", "Restaurar copia"],
+    ["Delete all data", "تمام ڈیٹا مٹائیں", "Tamam data delete karein", "حذف كل البيانات", "सारा डेटा मिटाएँ", "Borrar todos los datos"],
+    ["About Nexora", "Nexora کے بارے میں", "Nexora ke baare mein", "عن Nexora", "Nexora के बारे में", "Acerca de Nexora"],
+    ["Welcome to Nexora", "Nexora میں خوش آمدید", "Nexora mein khush aamdeed", "مرحبًا بك في Nexora", "Nexora में आपका स्वागत है", "Bienvenido a Nexora"],
+    ["Your everyday digital workspace: tasks, notes, habits, money and more in one place. Here is a 30-second tour.", "آپ کی روزمرہ ڈیجیٹل ورک اسپیس: کام، نوٹس، عادتیں، پیسہ اور بہت کچھ ایک جگہ۔ یہ رہا 30 سیکنڈ کا ٹور۔", "Aap ki rozmarra digital workspace: kaam, notes, aadatein, paisa aur bohat kuch ek jagah. Ye raha 30 second ka tour.", "مساحة عملك الرقمية اليومية: مهام وملاحظات وعادات ومال وأكثر في مكان واحد. إليك جولة من 30 ثانية.", "आपका रोज़ का डिजिटल वर्कस्पेस: कार्य, नोट्स, आदतें, पैसा और बहुत कुछ एक जगह। यह रहा 30 सेकंड का टूर।", "Tu espacio digital diario: tareas, notas, hábitos, dinero y más en un solo lugar. Un tour de 30 segundos."],
+    ["Skip", "چھوڑیں", "Skip", "تخطّي", "छोड़ें", "Omitir"],
+    ["Back", "پیچھے", "Peechay", "رجوع", "पीछे", "Atrás"],
+    ["Next", "اگلا", "Agla", "التالي", "अगला", "Siguiente"],
+    ["↑ ↓ move", "↑ ↓ حرکت", "↑ ↓ move", "↑ ↓ تحريك", "↑ ↓ चलें", "↑ ↓ mover"],
+    ["Enter open", "Enter کھولیں", "Enter kholein", "Enter فتح", "Enter खोलें", "Enter abrir"],
+    ["Esc close", "Esc بند کریں", "Esc band karein", "Esc إغلاق", "Esc बंद करें", "Esc cerrar"],
+    ["Your week in review", "آپ کا ہفتہ ایک نظر میں", "Aap ka hafta ek nazar mein", "أسبوعك في مراجعة", "आपका सप्ताह एक नज़र में", "Tu semana en resumen"],
+    ["Close", "بند کریں", "Band karein", "إغلاق", "बंद करें", "Cerrar"],
+    ["Quick add (N)", "فوری شامل کریں (N)", "Foran add karein (N)", "إضافة سريعة (N)", "त्वरित जोड़ें (N)", "Añadir rápido (N)"],
+    ["Note title", "نوٹ کا عنوان", "Note ka title", "عنوان الملاحظة", "नोट का शीर्षक", "Título de la nota"],
+    ["Write something...", "کچھ لکھیں...", "Kuch likhein...", "اكتب شيئًا...", "कुछ लिखें...", "Escribe algo..."],
+    ["Main navigation", "مرکزی نیویگیشن", "Main navigation", "التنقل الرئيسي", "मुख्य नेविगेशन", "Navegación principal"],
+    ["Search Nexora", "Nexora میں تلاش کریں", "Nexora mein search karein", "ابحث في Nexora", "Nexora में खोजें", "Buscar en Nexora"],
+    ["Your full name", "آپ کا پورا نام", "Aap ka poora naam", "اسمك الكامل", "आपका पूरा नाम", "Tu nombre completo"],
+    ["Your city", "آپ کا شہر", "Aap ka sheher", "مدينتك", "आपका शहर", "Tu ciudad"],
+    ["House / street / area", "مکان / گلی / علاقہ", "Ghar / gali / ilaqa", "المنزل / الشارع / الحي", "मकान / गली / क्षेत्र", "Casa / calle / zona"],
+    ["Search tasks…", "کام تلاش کریں…", "Kaam search karein…", "ابحث في المهام…", "कार्य खोजें…", "Buscar tareas…"],
+    ["Search tasks", "کام تلاش کریں", "Kaam search karein", "ابحث في المهام", "कार्य खोजें", "Buscar tareas"],
+    ["Previous month", "پچھلا مہینہ", "Pichla mahina", "الشهر السابق", "पिछला महीना", "Mes anterior"],
+    ["Next month", "اگلا مہینہ", "Agla mahina", "الشهر التالي", "अगला महीना", "Mes siguiente"],
+    ["Add a task for this day…", "اس دن کے لیے کام شامل کریں…", "Is din ke liye kaam add karein…", "أضف مهمة لهذا اليوم…", "इस दिन के लिए कार्य जोड़ें…", "Añade una tarea para este día…"],
+    ["New task for this day", "اس دن کا نیا کام", "Is din ka naya kaam", "مهمة جديدة لهذا اليوم", "इस दिन का नया कार्य", "Nueva tarea para este día"],
+    ["Monthly budget amount", "ماہانہ بجٹ کی رقم", "Mahana budget ki raqam", "مبلغ الميزانية الشهرية", "मासिक बजट राशि", "Importe del presupuesto mensual"],
+    ["Write anything you want to remember…", "جو یاد رکھنا چاہتے ہیں لکھیں…", "Jo yaad rakhna chahte hain likhein…", "اكتب أي شيء تريد تذكره…", "जो याद रखना चाहें लिखें…", "Escribe lo que quieras recordar…"],
+    ["Search notes, or type #tag…", "نوٹس تلاش کریں، یا #ٹیگ لکھیں…", "Notes search karein, ya #tag likhein…", "ابحث في الملاحظات أو اكتب #وسم…", "नोट खोजें, या #टैग लिखें…", "Busca notas o escribe #etiqueta…"],
+    ["Search notes", "نوٹس تلاش کریں", "Notes search karein", "ابحث في الملاحظات", "नोट खोजें", "Buscar notas"],
+    ["Generated message", "تیار کردہ پیغام", "Tayyar message", "الرسالة المُنشأة", "तैयार संदेश", "Mensaje generado"],
+    ["Current PIN", "موجودہ پن", "Mojooda PIN", "الرمز الحالي", "वर्तमान पिन", "PIN actual"],
+    ["New PIN (4 to 8 digits)", "نیا پن (4 سے 8 ہندسے)", "Naya PIN (4 se 8 digits)", "رمز جديد (4 إلى 8 أرقام)", "नया पिन (4 से 8 अंक)", "Nuevo PIN (4 a 8 dígitos)"],
+    ["New PIN", "نیا پن", "Naya PIN", "رمز جديد", "नया पिन", "Nuevo PIN"],
+    ["Repeat new PIN", "نیا پن دہرائیں", "Naya PIN dohrayein", "أعد الرمز الجديد", "नया पिन दोहराएँ", "Repite el nuevo PIN"],
+    ["Search tasks, notes, habits, expenses… or jump to a page", "کام، نوٹس، عادتیں، اخراجات تلاش کریں… یا کسی صفحے پر جائیں", "Kaam, notes, aadatein, akhrajat search karein… ya kisi page par jayein", "ابحث في المهام والملاحظات والعادات والمصروفات… أو انتقل إلى صفحة", "कार्य, नोट्स, आदतें, खर्चे खोजें… या किसी पेज पर जाएँ", "Busca tareas, notas, hábitos, gastos… o ve a una página"],
+    ["Habit Tracker", "عادات ٹریکر", "Habit Tracker", "متتبّع العادات", "आदत ट्रैकर", "Seguimiento de hábitos"],
+    ["Expense Tracker", "اخراجات ٹریکر", "Expense Tracker", "متتبّع المصروفات", "खर्च ट्रैकर", "Control de gastos"],
+    ["Blocked in your browser settings. You will still see a pop-up inside Nexora while it is open.", "براؤزر کی ترتیبات میں بند ہے۔ Nexora کھلا ہو تو آپ کو اندر پاپ اپ نظر آئے گا۔", "Browser settings mein block hai. Nexora khula ho to aap ko andar pop-up nazar aayega.", "محظور في إعدادات المتصفح. ستظهر لك نافذة داخل Nexora أثناء فتحه.", "ब्राउज़र सेटिंग्स में ब्लॉक है। Nexora खुला होने पर आपको अंदर पॉप-अप दिखेगा।", "Bloqueado en el navegador. Verás un aviso dentro de Nexora mientras esté abierto."],
+    ["Sat", "ہفتہ", "Sat", "السبت", "शनि", "Sáb"],
+    ["Sun", "اتوار", "Sun", "الأحد", "रवि", "Dom"],
+    ["Mon", "پیر", "Mon", "الاثنين", "सोम", "Lun"],
+    ["Tue", "منگل", "Tue", "الثلاثاء", "मंगल", "Mar"],
+    ["Wed", "بدھ", "Wed", "الأربعاء", "बुध", "Mié"],
+    ["Thu", "جمعرات", "Thu", "الخميس", "गुरु", "Jue"],
+    ["Fri", "جمعہ", "Fri", "الجمعة", "शुक्र", "Vie"],
+    /* toasts and common messages */
+    ["Copied!", "کاپی ہو گیا!", "Copy ho gaya!", "تم النسخ!", "कॉपी हो गया!", "¡Copiado!"],
+    ["Task added ✅", "کام شامل ہو گیا ✅", "Kaam add ho gaya ✅", "تمت إضافة المهمة ✅", "कार्य जुड़ गया ✅", "Tarea añadida ✅"],
+    ["Task added", "کام شامل ہو گیا", "Kaam add ho gaya", "تمت إضافة المهمة", "कार्य जुड़ गया", "Tarea añadida"],
+    ["Task updated ✔", "کام اپڈیٹ ہو گیا ✔", "Kaam update ho gaya ✔", "تم تحديث المهمة ✔", "कार्य अपडेट हुआ ✔", "Tarea actualizada ✔"],
+    ["Note saved ✔", "نوٹ محفوظ ہو گیا ✔", "Note save ho gaya ✔", "تم حفظ الملاحظة ✔", "नोट सहेजा गया ✔", "Nota guardada ✔"],
+    ["Note saved 📝", "نوٹ محفوظ ہو گیا 📝", "Note save ho gaya 📝", "تم حفظ الملاحظة 📝", "नोट सहेजा गया 📝", "Nota guardada 📝"],
+    ["Expense added 💰", "خرچ شامل ہو گیا 💰", "Kharcha add ho gaya 💰", "تمت إضافة المصروف 💰", "खर्च जुड़ गया 💰", "Gasto añadido 💰"],
+    ["Income added", "آمدن شامل ہو گئی", "Aamdan add ho gayi", "تمت إضافة الدخل", "आय जुड़ गई", "Ingreso añadido"],
+    ["Expense added", "خرچ شامل ہو گیا", "Kharcha add ho gaya", "تمت إضافة المصروف", "खर्च जुड़ गया", "Gasto añadido"],
+    ["Habit added", "عادت شامل ہو گئی", "Aadat add ho gayi", "تمت إضافة العادة", "आदत जुड़ गई", "Hábito añadido"],
+    ["Reminder set ✔", "یاد دہانی مقرر ہو گئی ✔", "Yaad dahani set ho gayi ✔", "تم ضبط التذكير ✔", "अनुस्मारक सेट हुआ ✔", "Recordatorio creado ✔"],
+    ["Profile saved ✔", "پروفائل محفوظ ہو گیا ✔", "Profile save ho gaya ✔", "تم حفظ الملف ✔", "प्रोफ़ाइल सहेजी गई ✔", "Perfil guardado ✔"],
+    ["Profile cleared", "پروفائل صاف ہو گیا", "Profile saaf ho gaya", "تم مسح الملف", "प्रोफ़ाइल साफ़ हुई", "Perfil borrado"],
+    ["Budget saved ✔", "بجٹ محفوظ ہو گیا ✔", "Budget save ho gaya ✔", "تم حفظ الميزانية ✔", "बजट सहेजा गया ✔", "Presupuesto guardado ✔"],
+    ["Budget removed", "بجٹ ہٹا دیا گیا", "Budget hata diya gaya", "تمت إزالة الميزانية", "बजट हटाया गया", "Presupuesto quitado"],
+    ["Currency updated ✔", "کرنسی اپڈیٹ ہو گئی ✔", "Currency update ho gayi ✔", "تم تحديث العملة ✔", "मुद्रा अपडेट हुई ✔", "Moneda actualizada ✔"],
+    ["Link copied ✔", "لنک کاپی ہو گیا ✔", "Link copy ho gaya ✔", "تم نسخ الرابط ✔", "लिंक कॉपी हुआ ✔", "Enlace copiado ✔"],
+    ["Backup downloaded", "بیک اپ ڈاؤن لوڈ ہو گیا", "Backup download ho gaya", "تم تنزيل النسخة", "बैकअप डाउनलोड हुआ", "Copia descargada"],
+    ["Backup restored ✔", "بیک اپ بحال ہو گیا ✔", "Backup restore ho gaya ✔", "تمت الاستعادة ✔", "बैकअप पुनर्स्थापित ✔", "Copia restaurada ✔"],
+    ["CSV downloaded", "CSV ڈاؤن لوڈ ہو گئی", "CSV download ho gayi", "تم تنزيل CSV", "CSV डाउनलोड हुई", "CSV descargado"],
+    ["All data deleted", "تمام ڈیٹا مٹا دیا گیا", "Tamam data delete ho gaya", "تم حذف كل البيانات", "सारा डेटा मिटाया गया", "Datos borrados"],
+    ["All habits done today 🎉", "آج کی تمام عادتیں مکمل 🎉", "Aaj ki tamam aadatein mukammal 🎉", "أنجزت كل عادات اليوم 🎉", "आज की सभी आदतें पूरी 🎉", "¡Todos los hábitos de hoy! 🎉"],
+    ["Great focus! Time for a break 🎉", "شاندار توجہ! وقفے کا وقت 🎉", "Zabardast focus! Break ka waqt 🎉", "تركيز رائع! حان وقت الراحة 🎉", "शानदार फ़ोकस! ब्रेक का समय 🎉", "¡Gran enfoque! Hora de descansar 🎉"],
+    ["Break over. Ready to focus?", "وقفہ ختم۔ توجہ کے لیے تیار؟", "Break khatam. Focus ke liye tayyar?", "انتهت الراحة. مستعد للتركيز؟", "ब्रेक खत्म। फ़ोकस के लिए तैयार?", "Descanso terminado. ¿Listo para enfocarte?"],
+    ["Write the task first", "پہلے کام لکھیں", "Pehle kaam likhein", "اكتب المهمة أولًا", "पहले कार्य लिखें", "Escribe primero la tarea"],
+    ["Write something first", "پہلے کچھ لکھیں", "Pehle kuch likhein", "اكتب شيئًا أولًا", "पहले कुछ लिखें", "Escribe algo primero"],
+    ["Enter a valid amount", "درست رقم درج کریں", "Durust raqam likhein", "أدخل مبلغًا صحيحًا", "सही राशि डालें", "Introduce un importe válido"],
+    ["Pick a date", "تاریخ چنیں", "Tareekh chunein", "اختر تاريخًا", "तारीख चुनें", "Elige una fecha"],
+    ["Pick a time in the future", "مستقبل کا وقت چنیں", "Mustaqbil ka waqt chunein", "اختر وقتًا في المستقبل", "भविष्य का समय चुनें", "Elige una hora futura"],
+    ["PIN removed", "پن ہٹا دیا گیا", "PIN hata diya gaya", "تمت إزالة PIN", "पिन हटाया गया", "PIN eliminado"],
+    ["PIN lock is on", "پن لاک آن ہے", "PIN lock on hai", "قفل PIN مفعّل", "पिन लॉक चालू है", "Bloqueo con PIN activado"],
+    ["PIN changed", "پن بدل گیا", "PIN badal gaya", "تم تغيير PIN", "पिन बदल गया", "PIN cambiado"],
+    ["Auto-lock updated", "آٹو لاک اپڈیٹ ہو گیا", "Auto-lock update ho gaya", "تم تحديث القفل التلقائي", "ऑटो-लॉक अपडेट हुआ", "Bloqueo automático actualizado"],
+    ["Language updated ✔", "زبان بدل گئی ✔", "Zuban badal gayi ✔", "تم تغيير اللغة ✔", "भाषा बदल गई ✔", "Idioma cambiado ✔"],
+    ["Wrong PIN", "غلط پن", "Ghalat PIN", "رمز خاطئ", "गलत पिन", "PIN incorrecto"],
+    ["Nothing to copy yet", "ابھی کاپی کرنے کو کچھ نہیں", "Abhi copy karne ko kuch nahi", "لا شيء للنسخ بعد", "अभी कॉपी करने को कुछ नहीं", "Nada que copiar aún"],
+    ["Save your profile first", "پہلے اپنا پروفائل محفوظ کریں", "Pehle apna profile save karein", "احفظ ملفك أولًا", "पहले अपनी प्रोफ़ाइल सहेजें", "Guarda tu perfil primero"],
+    ["No completed tasks", "کوئی مکمل کام نہیں", "Koi mukammal kaam nahi", "لا مهام مكتملة", "कोई पूर्ण कार्य नहीं", "Sin tareas completadas"],
+    ["Please enter your name and email", "براہ کرم نام اور ای میل درج کریں", "Meherbani karke naam aur email likhein", "يرجى إدخال اسمك وبريدك", "कृपया नाम और ईमेल डालें", "Introduce tu nombre y correo"],
+    ["Autofill completed ✔", "آٹو فل مکمل ✔", "Autofill mukammal ✔", "اكتمل الملء التلقائي ✔", "ऑटोफ़िल पूरा ✔", "Autocompletado listo ✔"],
+    ["Fill in your details first", "پہلے اپنی تفصیلات بھریں", "Pehle apni details bharein", "املأ بياناتك أولًا", "पहले अपना विवरण भरें", "Rellena tus datos primero"],
+    /* badges */
+    ["First step", "پہلا قدم", "Pehla qadam", "الخطوة الأولى", "पहला कदम", "Primer paso"],
+    ["Complete your first task", "اپنا پہلا کام مکمل کریں", "Apna pehla kaam mukammal karein", "أكمل أول مهمة", "पहला कार्य पूरा करें", "Completa tu primera tarea"],
+    ["Getting things done", "کام نمٹانے والا", "Kaam nibtane wala", "منجز المهام", "काम निपटाने वाला", "Productivo"],
+    ["Complete 10 tasks", "10 کام مکمل کریں", "10 kaam mukammal karein", "أكمل 10 مهام", "10 कार्य पूरे करें", "Completa 10 tareas"],
+    ["Habit seed", "عادت کا بیج", "Aadat ka beej", "بذرة العادة", "आदत का बीज", "Semilla de hábito"],
+    ["Start your first habit", "اپنی پہلی عادت شروع کریں", "Apni pehli aadat shuru karein", "ابدأ أول عادة", "पहली आदत शुरू करें", "Empieza tu primer hábito"],
+    ["One week strong", "ایک ہفتہ مضبوط", "Ek hafta mazboot", "أسبوع من القوة", "एक सप्ताह मज़बूत", "Una semana fuerte"],
+    ["Keep a habit for 7 days in a row", "ایک عادت 7 دن مسلسل رکھیں", "Ek aadat 7 din musalsal rakhein", "حافظ على عادة 7 أيام متتالية", "एक आदत 7 दिन लगातार रखें", "Mantén un hábito 7 días seguidos"],
+    ["Unstoppable", "ناقابلِ روک", "Na-qabil-e-rok", "لا يُوقَف", "अजेय", "Imparable"],
+    ["Keep a habit for 30 days in a row", "ایک عادت 30 دن مسلسل رکھیں", "Ek aadat 30 din musalsal rakhein", "حافظ على عادة 30 يومًا متتاليًا", "एक आदत 30 दिन लगातार रखें", "Mantén un hábito 30 días seguidos"],
+    ["Thinker", "مفکر", "Mufakkir", "المفكّر", "विचारक", "Pensador"],
+    ["Save your first note", "اپنا پہلا نوٹ محفوظ کریں", "Apna pehla note save karein", "احفظ أول ملاحظة", "पहला नोट सहेजें", "Guarda tu primera nota"],
+    ["Notebook", "نوٹ بک", "Notebook", "دفتر", "नोटबुक", "Cuaderno"],
+    ["Save 10 notes", "10 نوٹس محفوظ کریں", "10 notes save karein", "احفظ 10 ملاحظات", "10 नोट सहेजें", "Guarda 10 notas"],
+    ["Money aware", "پیسوں کا شعور", "Paison ka shaoor", "واعٍ مالـيًا", "पैसों की समझ", "Consciente del dinero"],
+    ["Track your first expense", "اپنا پہلا خرچ درج کریں", "Apna pehla kharcha darj karein", "سجّل أول مصروف", "पहला खर्च दर्ज करें", "Registra tu primer gasto"],
+    ["Budget planner", "بجٹ پلانر", "Budget planner", "مخطِّط الميزانية", "बजट योजनाकार", "Planificador"],
+    ["Set a monthly budget", "ماہانہ بجٹ مقرر کریں", "Mahana budget set karein", "حدّد ميزانية شهرية", "मासिक बजट सेट करें", "Fija un presupuesto mensual"],
+    ["Deep focus", "گہری توجہ", "Gehri tawajjoh", "تركيز عميق", "गहरा फ़ोकस", "Enfoque profundo"],
+    ["Finish 5 focus sessions", "5 فوکس سیشن مکمل کریں", "5 focus sessions mukammal karein", "أنهِ 5 جلسات تركيز", "5 फ़ोकस सत्र पूरे करें", "Termina 5 sesiones de enfoque"],
+    ["Safe and sound", "محفوظ و سلامت", "Mehfooz o salamat", "آمن وسليم", "सुरक्षित", "A salvo"],
+    ["Download a backup", "بیک اپ ڈاؤن لوڈ کریں", "Backup download karein", "نزّل نسخة احتياطية", "बैकअप डाउनलोड करें", "Descarga una copia"],
+    ["Locked in", "محفوظ کر دیا", "Locked in", "مؤمَّن", "सुरक्षित लॉक", "Protegido"],
+    ["Turn on PIN lock", "پن لاک آن کریں", "PIN lock on karein", "فعّل قفل PIN", "पिन लॉक चालू करें", "Activa el bloqueo PIN"],
+    ["Everywhere", "ہر جگہ", "Har jagah", "في كل مكان", "हर जगह", "En todas partes"],
+    ["Sign in to sync your data", "ڈیٹا سنک کرنے کے لیے سائن اِن کریں", "Data sync karne ke liye sign in karein", "سجّل الدخول لمزامنة بياناتك", "डेटा सिंक के लिए साइन इन करें", "Inicia sesión para sincronizar"],
+    ["Nexora is a smart digital workspace: reusable profile, tasks, notes, reminders, online sync, quick search (Ctrl+K), a calendar, a habit tracker and focus stats, an expense tracker with a budget, a CV builder, a message writer and a focus timer, all in one place. Press", "Nexora ایک سمارٹ ڈیجیٹل ورک اسپیس ہے: دوبارہ استعمال ہونے والی پروفائل، کام، نوٹس، یاد دہانیاں، آن لائن سنک، فوری تلاش (Ctrl+K)، کیلنڈر، عادات ٹریکر اور فوکس اعداد و شمار، بجٹ کے ساتھ خرچ ٹریکر، سی وی بلڈر، پیغام رائٹر اور فوکس ٹائمر، سب ایک جگہ۔ دبائیں", "Nexora ek smart digital workspace hai: dobara istemal hone wali profile, kaam, notes, yaad dahaniyan, online sync, fori talash (Ctrl+K), calendar, aadat tracker aur focus ke aankre, budget ke saath kharcha tracker, CV builder, message writer aur focus timer, sab ek jagah. Dabayein", "Nexora مساحة عمل رقمية ذكية: ملف شخصي قابل لإعادة الاستخدام، مهام، ملاحظات، تذكيرات، مزامنة عبر الإنترنت، بحث سريع (Ctrl+K)، تقويم، متتبع عادات وإحصاءات التركيز، متتبع نفقات مع ميزانية، منشئ سيرة ذاتية، كاتب رسائل ومؤقت تركيز، كل ذلك في مكان واحد. اضغط", "Nexora एक स्मार्ट डिजिटल वर्कस्पेस है: दोबारा इस्तेमाल होने वाली प्रोफ़ाइल, कार्य, नोट्स, रिमाइंडर, ऑनलाइन सिंक, त्वरित खोज (Ctrl+K), कैलेंडर, आदत ट्रैकर और फ़ोकस आँकड़े, बजट के साथ खर्च ट्रैकर, सीवी बिल्डर, संदेश लेखक और फ़ोकस टाइमर, सब एक जगह। दबाएँ", "Nexora es un espacio de trabajo digital inteligente: perfil reutilizable, tareas, notas, recordatorios, sincronización en línea, búsqueda rápida (Ctrl+K), calendario, seguimiento de hábitos y estadísticas de enfoque, control de gastos con presupuesto, creador de CV, redactor de mensajes y temporizador de enfoque, todo en un solo lugar. Pulsa"],
+    ["any time to see keyboard shortcuts.", "کسی بھی وقت کی بورڈ شارٹ کٹس دیکھنے کے لیے۔", "kisi bhi waqt keyboard shortcuts dekhne ke liye.", "في أي وقت لعرض اختصارات لوحة المفاتيح.", "किसी भी समय कीबोर्ड शॉर्टकट देखने के लिए।", "en cualquier momento para ver los atajos de teclado."],
+    ["To install: open the browser menu (⋮) and choose \"Install app\" or \"Add to Home screen\". If you do not see it yet, reload the page once.", "انسٹال کرنے کے لیے: براؤزر مینو (⋮) کھولیں اور \"Install app\" یا \"Add to Home screen\" چنیں۔ اگر نظر نہ آئے تو صفحہ ایک بار ری لوڈ کریں۔", "Install karne ke liye: browser menu (⋮) kholein aur \"Install app\" ya \"Add to Home screen\" chunein. Agar nazar na aaye to page ek baar reload karein.", "للتثبيت: افتح قائمة المتصفح (⋮) واختر \"Install app\" أو \"Add to Home screen\". إن لم تظهر بعد، أعد تحميل الصفحة مرة واحدة.", "इंस्टॉल करने के लिए: ब्राउज़र मेनू (⋮) खोलें और \"Install app\" या \"Add to Home screen\" चुनें। अगर दिखे नहीं तो पेज एक बार रीलोड करें।", "Para instalar: abre el menú del navegador (⋮) y elige \"Install app\" o \"Add to Home screen\". Si aún no aparece, recarga la página una vez."],
+    ["Can't reach the online service right now. Your data is safe on this device, and you can sign in once you are back online.", "آن لائن سروس سے ابھی رابطہ نہیں ہو رہا۔ آپ کا ڈیٹا اس ڈیوائس پر محفوظ ہے، اور آن لائن ہونے پر آپ سائن اِن کر سکتے ہیں۔", "Online service se abhi rabta nahi ho raha. Aap ka data is device par mehfooz hai, aur online hone par aap sign in kar sakte hain.", "تعذّر الوصول إلى الخدمة عبر الإنترنت الآن. بياناتك آمنة على هذا الجهاز، ويمكنك تسجيل الدخول عند عودة الاتصال.", "ऑनलाइन सेवा से अभी संपर्क नहीं हो पा रहा। आपका डेटा इस डिवाइस पर सुरक्षित है, और ऑनलाइन होने पर आप साइन इन कर सकते हैं।", "No se puede conectar con el servicio en línea ahora. Tus datos están seguros en este dispositivo y podrás iniciar sesión cuando vuelvas a tener conexión."],
+    ["The PIN keeps casual eyes out on this device. It is stored only here (never uploaded), and your account is protected separately by Google sign-in.", "پن اس ڈیوائس پر عام نظروں سے بچاتا ہے۔ یہ صرف یہیں محفوظ ہے (کبھی اپ لوڈ نہیں ہوتا)، اور آپ کا اکاؤنٹ گوگل سائن اِن سے الگ محفوظ ہے۔", "PIN is device par aam nazron se bachata hai. Ye sirf yahin mehfooz hai (kabhi upload nahi hota), aur aap ka account Google sign in se alag mehfooz hai.", "يبعد الرمز الأعين العابرة عن هذا الجهاز. يُحفظ هنا فقط (لا يُرفع أبدًا)، وحسابك محمي بشكل منفصل بتسجيل الدخول عبر Google.", "पिन इस डिवाइस पर आम नज़रों से बचाता है। यह सिर्फ़ यहीं सुरक्षित है (कभी अपलोड नहीं होता), और आपका अकाउंट Google साइन-इन से अलग सुरक्षित है।", "El PIN aleja miradas curiosas en este dispositivo. Se guarda solo aquí (nunca se sube) y tu cuenta está protegida aparte con el inicio de sesión de Google."],
+    ["Your data lives in this browser, and in your private online account if you sign in above. A backup file is still a good extra copy.", "آپ کا ڈیٹا اس براؤزر میں رہتا ہے، اور اوپر سائن اِن کرنے پر آپ کے نجی آن لائن اکاؤنٹ میں بھی۔ بیک اپ فائل پھر بھی ایک اچھی اضافی کاپی ہے۔", "Aap ka data is browser mein rehta hai, aur upar sign in karne par aap ke nijī online account mein bhi. Backup file phir bhi ek achhi extra copy hai.", "تبقى بياناتك في هذا المتصفح، وفي حسابك الخاص عبر الإنترنت إذا سجّلت الدخول أعلاه. ويظل ملف النسخ الاحتياطي نسخة إضافية جيدة.", "आपका डेटा इस ब्राउज़र में रहता है, और ऊपर साइन इन करने पर आपके निजी ऑनलाइन अकाउंट में भी। बैकअप फ़ाइल फिर भी एक अच्छी अतिरिक्त कॉपी है।", "Tus datos viven en este navegador y, si inicias sesión arriba, en tu cuenta privada en línea. Un archivo de copia de seguridad sigue siendo una buena copia extra."],
+    ["Using your saved profile details.", "آپ کی محفوظ پروفائل کی تفصیلات استعمال ہو رہی ہیں۔", "Aap ki mehfooz profile ki tafseelat istemal ho rahi hain.", "يتم استخدام تفاصيل ملفك الشخصي المحفوظ.", "आपकी सहेजी गई प्रोफ़ाइल जानकारी इस्तेमाल हो रही है।", "Usando los datos de tu perfil guardado."],
+];
+var LANG_PATTERNS = [
+    [/^Good (morning|afternoon|evening)(, (.+))? 👋$/, function (m, L) {
+        var P = { ur: { morning: "صبح بخیر", afternoon: "السلام علیکم", evening: "شام بخیر" }, rur: { morning: "Subah bakhair", afternoon: "Assalam o Alaikum", evening: "Shaam bakhair" }, ar: { morning: "صباح الخير", afternoon: "مساء النور", evening: "مساء الخير" }, hi: { morning: "सुप्रभात", afternoon: "नमस्ते", evening: "शुभ संध्या" }, es: { morning: "Buenos días", afternoon: "Buenas tardes", evening: "Buenas noches" } };
+        return P[L][m[1]] + (m[3] ? (L === "ur" || L === "ar" ? "، " : ", ") + m[3] : "") + " 👋";
+    }],
+    [/^You have (\d+) pending tasks?\. Let's get them done\.$/, function (m, L) {
+        var n = m[1], T = { ur: "آپ کے " + n + " کام باقی ہیں۔ چلیں نمٹاتے ہیں۔", rur: "Aap ke " + n + " kaam baqi hain. Chalein nibtate hain.", ar: "لديك " + n + " مهام معلّقة. لننجزها!", hi: "आपके " + n + " कार्य लंबित हैं। चलिए निपटाते हैं।", es: "Tienes " + n + " tareas pendientes. ¡A por ellas!" };
+        return T[L];
+    }],
+    [/^Tip: your profile is (\d+)% complete\. Fill it in to save time on forms and messages\.$/, function (m, L) {
+        var n = m[1], T = { ur: "مشورہ: آپ کا پروفائل " + n + "٪ مکمل ہے۔ فارم اور پیغامات میں وقت بچانے کے لیے اسے بھریں۔", rur: "Tip: aap ka profile " + n + "% mukammal hai. Forms aur messages mein waqt bachane ke liye isay bharein.", ar: "نصيحة: ملفك مكتمل بنسبة " + n + "٪. أكمله لتوفير الوقت في النماذج والرسائل.", hi: "सुझाव: आपकी प्रोफ़ाइल " + n + "% पूरी है। फ़ॉर्म और संदेशों में समय बचाने के लिए इसे भरें।", es: "Consejo: tu perfil está completo al " + n + "%. Rellénalo para ahorrar tiempo en formularios y mensajes." };
+        return T[L];
+    }],
+    [/^Profile (\d+)% complete$/, function (m, L) {
+        var n = m[1], T = { ur: "پروفائل " + n + "٪ مکمل", rur: "Profile " + n + "% mukammal", ar: "الملف مكتمل " + n + "٪", hi: "प्रोफ़ाइल " + n + "% पूरी", es: "Perfil completo al " + n + "%" };
+        return T[L];
+    }],
+    [/^Version ([\d.]+)$/, function (m, L) {
+        var T = { ur: "ورژن ", rur: "Version ", ar: "الإصدار ", hi: "संस्करण ", es: "Versión " };
+        return T[L] + m[1];
+    }],
+    [/^Version (.+) · Built by Hafsa$/, function (m, L) {
+        var T = { ur: "ورژن " + m[1] + " · حفصہ نے بنایا", rur: "Version " + m[1] + " · Hafsa ne banaya", ar: "الإصدار " + m[1] + " · من تطوير حفصة", hi: "संस्करण " + m[1] + " · हफ़्सा द्वारा निर्मित", es: "Versión " + m[1] + " · Creado por Hafsa" };
+        return T[L];
+    }],
+    [/^🏆 Badge unlocked: (.+)$/, function (m, L, tr) {
+        var T = { ur: "🏆 بیج ملا: ", rur: "🏆 Badge mil gaya: ", ar: "🏆 شارة جديدة: ", hi: "🏆 बैज मिला: ", es: "🏆 Insignia desbloqueada: " };
+        return T[L] + tr(m[1]);
+    }],
+    [/^Task added for (.+)$/, function (m, L) {
+        var T = { ur: "کام شامل ہوا: ", rur: "Kaam add hua: ", ar: "أُضيفت مهمة ليوم ", hi: "कार्य जुड़ा: ", es: "Tarea añadida para " };
+        return T[L] + m[1];
+    }],
+    [/^You spent (\d+)% less than last week\. Nice control! 👏$/, function (m, L) {
+        var n = m[1], T = { ur: "آپ نے پچھلے ہفتے سے " + n + "٪ کم خرچ کیا۔ شاندار کنٹرول! 👏", rur: "Aap ne pichle hafte se " + n + "% kam kharch kiya. Shandar control! 👏", ar: "أنفقت " + n + "٪ أقل من الأسبوع الماضي. تحكّم رائع! 👏", hi: "आपने पिछले सप्ताह से " + n + "% कम खर्च किया। बढ़िया नियंत्रण! 👏", es: "Gastaste un " + n + "% menos que la semana pasada. ¡Buen control! 👏" };
+        return T[L];
+    }],
+    [/^You spent (\d+)% more than last week\. Worth a look at Expenses\.$/, function (m, L) {
+        var n = m[1], T = { ur: "آپ نے پچھلے ہفتے سے " + n + "٪ زیادہ خرچ کیا۔ اخراجات پر نظر ڈالیں۔", rur: "Aap ne pichle hafte se " + n + "% zyada kharch kiya. Expenses par nazar dalein.", ar: "أنفقت " + n + "٪ أكثر من الأسبوع الماضي. ألقِ نظرة على المصروفات.", hi: "आपने पिछले सप्ताह से " + n + "% ज़्यादा खर्च किया। खर्चों पर नज़र डालें।", es: "Gastaste un " + n + "% más que la semana pasada. Échale un vistazo a Gastos." };
+        return T[L];
+    }],
+    [/^You finished (\d+) tasks? this week\. 💪$/, function (m, L) {
+        var n = m[1], T = { ur: "آپ نے اس ہفتے " + n + " کام مکمل کیے۔ 💪", rur: "Aap ne is hafte " + n + " kaam mukammal kiye. 💪", ar: "أنجزت " + n + " مهام هذا الأسبوع. 💪", hi: "आपने इस सप्ताह " + n + " कार्य पूरे किए। 💪", es: "Terminaste " + n + " tareas esta semana. 💪" };
+        return T[L];
+    }],
+    [/^(\d+) tasks? (?:are|is) overdue\. One small step today clears the pile\.$/, function (m, L) {
+        var n = m[1], T = { ur: n + " کام مقررہ تاریخ سے رہ گئے ہیں۔ آج ایک چھوٹا قدم ڈھیر ختم کر دے گا۔", rur: n + " kaam due date se reh gaye hain. Aaj ek chhota qadam dhair khatam kar dega.", ar: n + " مهام متأخرة. خطوة صغيرة اليوم تُنهي التراكم.", hi: n + " कार्य देर से हैं। आज का एक छोटा कदम ढेर साफ़ कर देगा।", es: n + " tareas atrasadas. Un pequeño paso hoy despeja la pila." };
+        return T[L];
+    }],
+    [/^Your longest habit streak so far is (\d+) days\. Keep going! 🔥$/, function (m, L) {
+        var n = m[1], T = { ur: "اب تک آپ کا سب سے لمبا عادت تسلسل " + n + " دن ہے۔ جاری رکھیں! 🔥", rur: "Ab tak aap ka sab se lamba habit streak " + n + " din ka hai. Jari rakhein! 🔥", ar: "أطول سلسلة عادات لديك " + n + " يومًا. استمر! 🔥", hi: "अब तक की आपकी सबसे लंबी आदत लकीर " + n + " दिन है। जारी रखें! 🔥", es: "Tu racha de hábitos más largo es de " + n + " días. ¡Sigue así! 🔥" };
+        return T[L];
+    }]
+];
+</script>
+<script>
 "use strict";
 
 /* ============ Helpers ============ */
@@ -1692,7 +2176,7 @@ const todayStr = () => new Date().toLocaleDateString("en-CA");
 function fmtDate(s) {
     if (!s) return "[date]";
     const d = new Date(s + "T00:00:00");
-    return isNaN(d) ? "[date]" : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    return isNaN(d) ? "[date]" : d.toLocaleDateString(LOCALE(), { day: "numeric", month: "long", year: "numeric" });
 }
 
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
@@ -2148,7 +2632,7 @@ function renderNotes() {
             h("div", { class: "body", text: n.body || "" }),
             (n.tags && n.tags.length) ? h("div", { class: "tags" }, ...n.tags.map(t =>
                 h("button", { class: "tag", type: "button", text: "#" + t, onclick: () => { $("#noteSearch").value = "#" + t; renderNotes(); } }))) : null,
-            h("small", { text: n.date ? new Date(n.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "" }),
+            h("small", { text: n.date ? new Date(n.date).toLocaleDateString(LOCALE(), { day: "numeric", month: "short", year: "numeric" }) : "" }),
             h("div", { class: "actions" },
                 h("button", { class: "btn small", type: "button", text: n.pinned ? "Unpin" : "Pin", onclick: () => { n.pinned = !n.pinned; saveNotes(); renderNotes(); } }),
                 h("button", { class: "btn small", type: "button", text: "Copy", onclick: () => copyText((n.title ? n.title + "\n\n" : "") + (n.body || "")) }),
@@ -2371,7 +2855,7 @@ function renderSessions() {
     $("#focusBars").replaceChildren(...days.map((d, i) => h("div", { class: "bar-col" + (i === 6 ? " today" : ""), title: d.toDateString() + ": " + vals[i] },
         h("span", { class: "val", text: vals[i] ? String(vals[i]) : "" }),
         h("div", { class: "col " + (vals[i] ? "" : "zero"), style: "height:" + (max ? Math.max(4, Math.round(vals[i] / max * 84)) : 4) + "px" }),
-        h("span", { class: "lbl", text: d.toLocaleDateString("en-GB", { weekday: "short" }) }))));
+        h("span", { class: "lbl", text: d.toLocaleDateString(LOCALE(), { weekday: "short" }) }))));
 }
 
 function beep() {
@@ -2792,10 +3276,10 @@ function renderExpenses() {
     const trendDays = [-5, -4, -3, -2, -1, 0].map(o => new Date(cy, cm - 1 + o, 1));
     const trendVals = trendDays.map(d => spentIn(dayKey(d).slice(0, 7)));
     const tmax = Math.max(...trendVals, 0);
-    $("#expTrend").replaceChildren(...trendDays.map((d, i) => h("div", { class: "bar-col" + (i === 5 ? " today" : ""), title: d.toLocaleDateString("en-GB", { month: "long", year: "numeric" }) + ": " + money(trendVals[i]) },
+    $("#expTrend").replaceChildren(...trendDays.map((d, i) => h("div", { class: "bar-col" + (i === 5 ? " today" : ""), title: d.toLocaleDateString(LOCALE(), { month: "long", year: "numeric" }) + ": " + money(trendVals[i]) },
         h("span", { class: "val", text: trendVals[i] ? (trendVals[i] >= 1000 ? Math.round(trendVals[i] / 100) / 10 + "k" : String(Math.round(trendVals[i]))) : "" }),
         h("div", { class: "col " + (trendVals[i] ? "money" : "zero"), style: "height:" + (tmax ? Math.max(4, Math.round(trendVals[i] / tmax * 84)) : 4) + "px" }),
-        h("span", { class: "lbl", text: d.toLocaleDateString("en-GB", { month: "short" }) }))));
+        h("span", { class: "lbl", text: d.toLocaleDateString(LOCALE(), { month: "short" }) }))));
 
     const byCat = {};
     items.filter(e => e.type === "expense").forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + e.amount; });
@@ -2876,7 +3360,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.23";
+const APP_VERSION = "1.24";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -3025,7 +3509,7 @@ function renderHabits() {
             return h("button", {
                 type: "button", class: "day" + (on ? " on" : "") + (i === 6 ? " today" : ""),
                 "aria-pressed": on ? "true" : "false",
-                "aria-label": hb.name + ", " + d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }),
+                "aria-label": hb.name + ", " + d.toLocaleDateString(LOCALE(), { weekday: "long", day: "numeric", month: "long" }),
                 onclick: () => {
                     if (set.has(k)) hb.days = hb.days.filter(x => x !== k);
                     else hb.days = hb.days.concat(k).sort();
@@ -3033,7 +3517,7 @@ function renderHabits() {
                     renderHabits();
                     if (k === today && hb.days.includes(today) && habits.every(x => x.days.includes(today))) toast("All habits done today 🎉");
                 }
-            }, h("span", { text: d.toLocaleDateString("en-GB", { weekday: "short" }) }), h("b", { text: String(d.getDate()) }));
+            }, h("span", { text: d.toLocaleDateString(LOCALE(), { weekday: "short" }) }), h("b", { text: String(d.getDate()) }));
         });
         return h("div", { class: "card habit" },
             h("div", { class: "habit-head" },
@@ -3086,7 +3570,7 @@ function cleanReminders(list) {
 let reminders = cleanReminders(store.get("nexoraReminders", []));
 function saveReminders() { store.set("nexoraReminders", reminders); }
 const remTime = r => new Date(r.at).getTime();
-const fmtRem = r => new Date(r.at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
+const fmtRem = r => new Date(r.at).toLocaleString(LOCALE(), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
 
 function upcomingCount() { return reminders.filter(r => !r.fired).length; }
 
@@ -3191,7 +3675,7 @@ function renderWeek() {
         $(id).replaceChildren(...days.map((d, i) => h("div", { class: "bar-col" + (i === 6 ? " today" : ""), title: d.toDateString() + ": " + fmt(values[i]) },
             h("span", { class: "val", text: values[i] ? fmt(values[i]) : "" }),
             h("div", { class: "col " + (values[i] ? cls : "zero"), style: "height:" + (max ? Math.max(4, Math.round(values[i] / max * 84)) : 4) + "px" }),
-            h("span", { class: "lbl", text: d.toLocaleDateString("en-GB", { weekday: "short" }) }))));
+            h("span", { class: "lbl", text: d.toLocaleDateString(LOCALE(), { weekday: "short" }) }))));
     };
     const keys = days.map(dayKey);
     draw("#weekHabits", keys.map(k => habits.filter(x => x.days.includes(k)).length), v => String(v), "");
@@ -3300,7 +3784,7 @@ let calSel = todayStr();
 
 function renderCalendar() {
     const y = calMonth.getFullYear(), m = calMonth.getMonth();
-    $("#calTitle").textContent = calMonth.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    $("#calTitle").textContent = calMonth.toLocaleDateString(LOCALE(), { month: "long", year: "numeric" });
     $("#calDow").replaceChildren(...["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => h("div", { text: d })));
     const offset = (new Date(y, m, 1).getDay() + 6) % 7;
     const count = new Date(y, m + 1, 0).getDate();
@@ -3321,7 +3805,7 @@ function renderCalendar() {
         cells.push(h("button", {
             type: "button", class: "cal-day" + (key === today ? " today" : "") + (key === calSel ? " sel" : ""),
             "aria-pressed": key === calSel ? "true" : "false",
-            "aria-label": new Date(y, m, d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) + (parts.length ? ": " + parts.join(", ") : ""),
+            "aria-label": new Date(y, m, d).toLocaleDateString(LOCALE(), { weekday: "long", day: "numeric", month: "long" }) + (parts.length ? ": " + parts.join(", ") : ""),
             onclick: () => { calSel = key; renderCalendar(); }
         }, h("span", { text: String(d) }),
             h("span", { class: "dots" }, ...[tk ? "t" : "", rm ? "r" : "", hb ? "h" : "", sp ? "m" : ""].filter(Boolean).map(c => h("i", { class: "d " + c })))));
@@ -3356,7 +3840,7 @@ function renderCalDay() {
     });
 
     box.replaceChildren(
-        h("h3", { style: "margin:0", text: isNaN(dt) ? "" : dt.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + (key === todayStr() ? " · Today" : "") }),
+        h("h3", { style: "margin:0", text: isNaN(dt) ? "" : dt.toLocaleDateString(LOCALE(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + (key === todayStr() ? " · " + tr("Today") : "") }),
         sec("Tasks due", dayTasks.map(t => h("li", { class: t.done ? "done" : "" },
             h("input", { type: "checkbox", checked: !!t.done, "aria-label": "Mark done", onchange: e => { completeTask(t, e.target.checked); renderCalendar(); } }),
             h("span", { class: "sp", text: t.text }),
@@ -3364,7 +3848,7 @@ function renderCalDay() {
         sec("Reminders", dayRems.map(r => h("li", {},
             h("span", { text: r.fired ? "✅" : "⏰" }),
             h("span", { class: "sp", text: r.text }),
-            h("span", { class: "badge", text: new Date(r.at).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }) }))), "No reminders."),
+            h("span", { class: "badge", text: new Date(r.at).toLocaleTimeString(LOCALE(), { hour: "numeric", minute: "2-digit", hour12: true }) }))), "No reminders."),
         sec("Habits done", doneHabits.map(x => h("li", {}, h("span", { text: x.icon }), h("span", { class: "sp", text: x.name }))), "No habits ticked."),
         sec("Money" + (spent ? " · spent " + money(spent) : ""), dayExp.map(e => h("li", {},
             h("span", { text: EXP_ICONS[e.cat] || "💰" }),
@@ -3577,7 +4061,7 @@ function renderSync() {
     bn.hidden = !signedIn;
     bo.hidden = !signedIn;
     const who = signedIn ? (cloudUser.email || "your account") : "";
-    const time = lastSynced ? new Date(lastSynced).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }) : "";
+    const time = lastSynced ? new Date(lastSynced).toLocaleTimeString(LOCALE(), { hour: "numeric", minute: "2-digit", hour12: true }) : "";
     t.textContent =
         cloudState === "off" ? "Online sync is not set up yet."
         : cloudState === "loading" ? "Connecting…"
@@ -3627,7 +4111,7 @@ function refreshAll() {
     generateMessage();
 }
 
-$("#dateChip").textContent = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+$("#dateChip").textContent = new Date().toLocaleDateString(LOCALE(), { weekday: "long", day: "numeric", month: "long" });
 
 buildProfileForm();
 buildDemo();
@@ -4114,6 +4598,114 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
         navigator.serviceWorker.register("sw.js").catch(() => { /* offline support is optional */ });
     });
 }
+
+/* ---------- Languages (multi-language UI) ---------- */
+const LDICT = {};
+["ur", "rur", "ar", "hi", "es"].forEach((c, i) => { LDICT[c] = {}; LANG_ROWS.forEach(r => { if (r[i + 1]) LDICT[c][r[0]] = r[i + 1]; }); });
+function tr(s) {
+    if (LANG === "en" || !s) return s;
+    const k = String(s).trim();
+    if (!k) return s;
+    let v = LDICT[LANG][k];
+    if (v == null) {
+        for (const [re, fn] of LANG_PATTERNS) {
+            const m = k.match(re);
+            if (m) { v = fn(m, LANG, tr); break; }
+        }
+    }
+    if (v == null) return s;
+    const i = s.indexOf(k);
+    return s.slice(0, i) + v + s.slice(i + k.length);
+}
+const origT = new WeakMap(), outT = new WeakMap(), attrMap = new WeakMap();
+const L_ATTRS = ["placeholder", "title", "aria-label"];
+function trText(n) {
+    const p = n.parentElement;
+    if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) return;
+    const cur = n.data;
+    let o;
+    if (outT.has(n) && outT.get(n) === cur) o = origT.get(n);
+    else { o = cur; origT.set(n, o); }
+    const out = tr(o);
+    if (out !== cur) n.data = out;
+    outT.set(n, out);
+}
+function trAttrs(el) {
+    let st = attrMap.get(el);
+    if (!st) { st = {}; attrMap.set(el, st); }
+    L_ATTRS.forEach(a => {
+        const cur = el.getAttribute(a);
+        if (cur == null) return;
+        let o;
+        if (st[a] && st[a].out === cur) o = st[a].o; else o = cur;
+        const out = tr(o);
+        if (out !== cur) el.setAttribute(a, out);
+        st[a] = { o, out };
+    });
+}
+function trTree(root) {
+    if (root.nodeType === 3) { trText(root); return; }
+    if (root.nodeType !== 1) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) trText(n);
+    [root, ...root.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(trAttrs);
+}
+const langObs = new MutationObserver(recs => {
+    langObs.disconnect();
+    try {
+        for (const r of recs) {
+            if (r.type === "characterData") trText(r.target);
+            else if (r.type === "attributes") trAttrs(r.target);
+            else r.addedNodes.forEach(trTree);
+        }
+    } finally { watchLang(); }
+});
+function watchLang() {
+    if (LANG === "en") return;
+    langObs.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: L_ATTRS });
+}
+["confirm", "alert"].forEach(k => { const f = window[k].bind(window); window[k] = m => f(tr(m)); });
+
+function applyLangShell() {
+    const info = LANGINFO();
+    document.documentElement.lang = LANG === "rur" ? "en" : LANG;
+    document.documentElement.dir = info.rtl ? "rtl" : "ltr";
+    const lbl = $("#langBtnLbl");
+    if (lbl) lbl.textContent = info.s;
+    $("#dateChip").textContent = new Date().toLocaleDateString(LOCALE(), { weekday: "long", day: "numeric", month: "long" });
+    buildLangUI();
+}
+function setLang(c, quiet) {
+    if (!LANGS.some(l => l.c === c)) return;
+    langObs.disconnect();
+    LANG = c;
+    try { localStorage.setItem("nexoraLang", c); } catch (e) { }
+    applyLangShell();
+    if (LANG !== "en") watchLang();
+    refreshAll();
+    langObs.disconnect();
+    trTree(document.body);
+    $("#langMenu").hidden = true;
+    $("#langBtn").setAttribute("aria-expanded", "false");
+    watchLang();
+    if (!quiet) toast("Language updated ✔");
+}
+function buildLangUI() {
+    const mk = (l, small) => h("button", { class: "lang-opt" + (l.c === LANG ? " on" : ""), type: "button", "aria-pressed": String(l.c === LANG), onclick: () => setLang(l.c) },
+        h("span", { class: "lc", text: l.s }), h("span", { text: l.n, lang: l.c === "rur" ? "en" : l.c }));
+    $("#langGrid").replaceChildren(...LANGS.map(l => mk(l)));
+    $("#langMenu").replaceChildren(...LANGS.map(l => mk(l, true)));
+}
+$("#langBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    const m = $("#langMenu");
+    m.hidden = !m.hidden;
+    $("#langBtn").setAttribute("aria-expanded", String(!m.hidden));
+});
+document.addEventListener("click", e => { if (!e.target.closest(".lang-wrap")) { $("#langMenu").hidden = true; $("#langBtn").setAttribute("aria-expanded", "false"); } });
+applyLangShell();
+if (LANG !== "en") { trTree(document.body); watchLang(); }
 </script>
 <div id="printReport" aria-hidden="true"></div>
 </body>
