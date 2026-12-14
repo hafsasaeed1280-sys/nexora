@@ -668,6 +668,24 @@ textarea { resize: vertical; min-height: 100px; }
 }
 
 /* ---------- Reminders & weekly chart ---------- */
+/* Journal */
+.jr-moods { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; }
+.jr-mood { flex: 1; min-width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--card2); color: var(--muted); font: inherit; font-size: .72rem; cursor: pointer; transition: transform .15s, border-color .15s; }
+.jr-mood span { font-size: 1.7rem; line-height: 1; filter: grayscale(.6); transition: filter .15s; }
+.jr-mood:hover { transform: translateY(-2px); }
+.jr-mood.on { border-color: var(--accent); background: rgba(var(--accent-rgb), .14); color: var(--text); }
+.jr-mood.on span { filter: none; }
+.jr-row { display: grid; grid-template-columns: 1fr 200px; gap: 14px; align-items: start; }
+.jr-side { display: grid; gap: 8px; }
+.jr-side label { margin-top: 0; }
+@media (max-width: 700px) { .jr-row { grid-template-columns: 1fr; } }
+.jr-chart { display: flex; align-items: flex-end; gap: 3px; height: 110px; margin-top: 14px; }
+.jr-col { flex: 1; min-width: 0; display: flex; align-items: flex-end; height: 100%; }
+.jr-col i { display: block; width: 100%; min-height: 4px; border-radius: 4px 4px 2px 2px; background: var(--card2); }
+.jr-col i.m1 { background: #ef4444; } .jr-col i.m2 { background: #f59e0b; } .jr-col i.m3 { background: #eab308; } .jr-col i.m4 { background: #84cc16; } .jr-col i.m5 { background: #22c55e; }
+.jr-entry .t-text { white-space: pre-wrap; word-break: break-word; }
+.jr-entry .jr-em { font-size: 1.6rem; }
+.jr-entry .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .75rem; margin-bottom: 4px; }
 /* Goals */
 .goal-list { display: grid; gap: 14px; margin-top: 14px; }
 .goal-sub { margin: 24px 0 0; color: var(--muted); font-size: .95rem; }
@@ -1036,6 +1054,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         <div class="nav-group">Life</div>
         <button class="nav-btn" data-view="habits"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span class="lb">Habits</span></button>
         <button class="nav-btn mob-hide" data-view="expenses"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="lb">Expenses</span></button>
+        <button class="nav-btn mob-hide" data-view="journal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20"/></svg></span><span class="lb">Journal</span></button>
         <button class="nav-btn mob-hide" data-view="notes"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg></span><span class="lb">Notes</span></button>
         <div class="nav-group">Career</div>
         <button class="nav-btn mob-hide" data-view="profile"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="lb">Smart Profile</span></button>
@@ -1054,6 +1073,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
             <button data-view="reminders"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>Reminders</button>
             <button data-view="focus"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>Focus</button>
             <button data-view="expenses"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>Expenses</button>
+            <button data-view="journal"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20"/></svg></span>Journal</button>
             <button data-view="notes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg></span>Notes</button>
             <button data-view="profile"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profile</button>
             <button data-view="cv"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>CV Builder</button>
@@ -1385,6 +1405,32 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         </section>
 
         <!-- Notes -->
+        <section class="view" id="view-journal">
+            <div class="card">
+                <h3 style="margin:0 0 4px">How are you feeling?</h3>
+                <div class="jr-moods" id="jrMoods" role="radiogroup" aria-label="Mood"></div>
+                <div class="jr-row">
+                    <div>
+                        <label for="jrText">Write about your day</label>
+                        <textarea id="jrText" rows="5" maxlength="2000" placeholder="What happened today? What are you grateful for?"></textarea>
+                    </div>
+                    <div class="jr-side">
+                        <label for="jrDate">Date</label>
+                        <input id="jrDate" type="date">
+                        <button class="btn primary" id="jrSave" type="button">Save entry</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card" id="jrStats">
+                <div class="inline" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+                    <h3 style="margin:0">Last 30 days</h3>
+                    <small id="jrSummary"></small>
+                </div>
+                <div class="jr-chart" id="jrChart"></div>
+            </div>
+            <ul class="list" id="jrList"></ul>
+        </section>
+
         <section class="view" id="view-notes">
             <div class="card">
                 <h2 id="noteFormTitle">New note</h2>
@@ -2256,7 +2302,7 @@ function h(tag, attrs, ...kids) {
 }
 
 /* Sync state (declared early because store.set uses it) */
-const SYNC_KEYS = ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals"];
+const SYNC_KEYS = ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals", "nexoraJournal"];
 let syncApplying = false, cloudUser = null, syncTimer = null;
 let fb = null, cloudState = "loading", cloudMsg = "", lastSynced = 0, cloudUnsub = null;
 
@@ -2346,7 +2392,7 @@ let notes = cleanNotes(getNotes());
 /* ============ Navigation ============ */
 const TITLES = {
     dashboard: "Dashboard", profile: "Smart Profile", tasks: "Tasks",
-    notes: "Notes", reminders: "Reminders", goals: "Goals", calendar: "Calendar", habits: "Habit Tracker", expenses: "Expense Tracker", cv: "CV Builder", writer: "Message Writer", focus: "Focus Timer", settings: "Settings"
+    notes: "Notes", reminders: "Reminders", goals: "Goals", journal: "Journal", calendar: "Calendar", habits: "Habit Tracker", expenses: "Expense Tracker", cv: "CV Builder", writer: "Message Writer", focus: "Focus Timer", settings: "Settings"
 };
 
 function go(view) {
@@ -2368,6 +2414,7 @@ function go(view) {
     if (view === "habits") renderHabits();
     if (view === "reminders") renderReminders();
     if (view === "goals") renderGoals();
+    if (view === "journal") renderJournal();
     if (view === "calendar") renderCalendar();
     if (view === "focus") renderSessions();
 }
@@ -3044,7 +3091,7 @@ $("#modes").addEventListener("click", e => {
 function snapshot() {
     return {
         app: "nexora", version: 1, exported: new Date().toISOString(),
-        profile: getProfile(), tasks, notes, cv, expenses, habits, budget, reminders, goals, currency, sessions: getSessions(),
+        profile: getProfile(), tasks, notes, cv, expenses, habits, budget, reminders, goals, journal, currency, sessions: getSessions(),
         theme: store.get("nexoraTheme", "dark")
     };
 }
@@ -3072,6 +3119,8 @@ function applyData(d, withTheme) {
     store.set("nexoraReminders", reminders);
     goals = cleanGoals(d.goals);
     store.set("nexoraGoals", goals);
+    journal = cleanJournal(d.journal);
+    store.set("nexoraJournal", journal);
     currency = cleanCurrency(d.currency);
     store.set("nexoraCurrency", currency);
     $("#expAmountLabel").textContent = "Amount (" + currency + ")";
@@ -3136,8 +3185,8 @@ $("#resetBtn").addEventListener("click", () => {
     if (!confirm(cloudUser
         ? "Delete ALL your Nexora data from this device AND your online account? This cannot be undone."
         : "Delete ALL your Nexora data from this browser? This cannot be undone.")) return;
-    ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals"].forEach(k => localStorage.removeItem(k));
-    tasks = []; notes = []; cv = cleanCV({}); expenses = []; habits = []; budget = 0; reminders = []; goals = []; currency = "Rs";
+    ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals", "nexoraJournal"].forEach(k => localStorage.removeItem(k));
+    tasks = []; notes = []; cv = cleanCV({}); expenses = []; habits = []; budget = 0; reminders = []; goals = []; journal = []; currency = "Rs";
     markModified();
     refreshAll();
     toast("All data deleted");
@@ -3490,7 +3539,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.27";
+const APP_VERSION = "1.28";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -3686,6 +3735,96 @@ $("#habitForm").addEventListener("submit", e => {
     $("#habitName").value = "";
     renderHabits();
     toast("Habit added");
+});
+
+/* ============ Journal ============ */
+const JR_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const MOODS = [["😞", "Awful"], ["😕", "Low"], ["😐", "Okay"], ["🙂", "Good"], ["😄", "Great"]];
+
+function cleanJournal(list) {
+    const seen = new Set();
+    return (Array.isArray(list) ? list : []).slice(0, 2000)
+        .filter(x => x && typeof x === "object" && JR_DATE.test(String(x.date || "")) && !seen.has(x.date) && seen.add(x.date))
+        .map(x => ({
+            date: x.date,
+            mood: Number.isInteger(x.mood) && x.mood >= 1 && x.mood <= 5 ? x.mood : 0,
+            text: String(x.text || "").slice(0, 2000)
+        }))
+        .filter(x => x.mood || x.text.trim());
+}
+
+let journal = cleanJournal(store.get("nexoraJournal", []));
+function saveJournal() { store.set("nexoraJournal", journal); markModified(); }
+let jrMood = 0;
+
+function jrEntry(date) { return journal.find(e => e.date === date); }
+function jrLoad(date) {
+    const e = jrEntry(date);
+    jrMood = e ? e.mood : 0;
+    $("#jrText").value = e ? e.text : "";
+    $("#jrDate").value = date;
+    renderMoodPick();
+}
+function renderMoodPick() {
+    $("#jrMoods").replaceChildren(...MOODS.map(([em, name], i) => h("button", {
+        class: "jr-mood" + (jrMood === i + 1 ? " on" : ""), type: "button", role: "radio", "aria-checked": String(jrMood === i + 1),
+        onclick: () => { jrMood = jrMood === i + 1 ? 0 : i + 1; renderMoodPick(); }
+    }, h("span", { text: em }), name)));
+}
+function jrStreak() {
+    const have = new Set(journal.map(e => e.date));
+    let n = 0, d = new Date();
+    if (!have.has(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (have.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+}
+function jrAvg(days) {
+    const keys = Array.from({ length: days }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return dayKey(d); });
+    const ms = journal.filter(e => e.mood && keys.includes(e.date)).map(e => e.mood);
+    return ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0;
+}
+
+function renderJournal() {
+    if (!$("#jrDate").value) { $("#jrDate").max = todayStr(); jrLoad(todayStr()); }
+    else renderMoodPick();
+    const cols = [];
+    for (let i = 29; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const k = dayKey(d), e = jrEntry(k), m = e && e.mood;
+        cols.push(h("div", { class: "jr-col", title: fmtDate(k) + (m ? " · " + MOODS[m - 1][0] : "") },
+            h("i", { class: m ? "m" + m : "", style: "height:" + (m ? 20 + m * 16 : 4) + "%" })));
+    }
+    $("#jrChart").replaceChildren(...cols);
+    const avg = jrAvg(7), st = jrStreak();
+    $("#jrSummary").textContent = (st ? "🔥 " + st + (st === 1 ? " day streak" : " day streak") : "") + (st && avg ? " · " : "") + (avg ? "7-day mood " + MOODS[Math.round(avg) - 1][0] : "");
+    const list = journal.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+    $("#jrList").replaceChildren(...(list.length ? list.map(e => h("li", { class: "task jr-entry" },
+        h("span", { class: "jr-em", text: e.mood ? MOODS[e.mood - 1][0] : "📔" }),
+        h("div", { class: "t-main" },
+            h("div", { class: "t-meta" }, h("span", { class: "badge", text: fmtDate(e.date) })),
+            e.text ? h("div", { class: "t-text", text: e.text.length > 400 ? e.text.slice(0, 400) + "…" : e.text }) : null),
+        h("button", { class: "btn small", type: "button", text: "Edit", onclick: () => { jrLoad(e.date); window.scrollTo({ top: 0, behavior: "smooth" }); $("#jrText").focus(); } }),
+        h("button", {
+            class: "btn small danger", type: "button", text: "Delete",
+            onclick: () => {
+                const i = journal.findIndex(x => x.date === e.date), item = journal[i];
+                journal = journal.filter(x => x.date !== e.date); saveJournal(); renderJournal(); renderDashboard();
+                offerUndo("Entry deleted", () => { journal.splice(Math.min(i, journal.length), 0, item); saveJournal(); renderJournal(); renderDashboard(); });
+            }
+        })))
+        : [h("li", { class: "empty" }, h("span", { class: "big", text: "📔" }), "No entries yet. Write your first one above.")]));
+}
+
+$("#jrDate").addEventListener("change", () => { const v = $("#jrDate").value; if (JR_DATE.test(v)) jrLoad(v > todayStr() ? todayStr() : v); });
+$("#jrSave").addEventListener("click", () => {
+    const date = $("#jrDate").value, text = $("#jrText").value.trim();
+    if (!JR_DATE.test(date) || date > todayStr()) { toast("Pick a valid date"); return; }
+    if (!jrMood && !text) { toast("Choose a mood or write something first"); return; }
+    journal = journal.filter(e => e.date !== date);
+    journal.push({ date, mood: jrMood, text: text.slice(0, 2000) });
+    saveJournal();
+    renderJournal(); renderDashboard();
+    toast("Saved to your journal 📔");
 });
 
 /* ============ Goals ============ */
@@ -3928,7 +4067,7 @@ function renderWeek() {
 }
 
 /* ============ Global search (Ctrl+K) ============ */
-const VIEW_ICONS = { dashboard: "🏠", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
+const VIEW_ICONS = { dashboard: "🏠", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", journal: "📔", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
 let searchSel = 0, searchList = [], searchReturn = null;
 
 function buildSearch(q) {
@@ -3954,6 +4093,7 @@ function buildSearch(q) {
         run: () => { go("notes"); $("#noteSearch").value = q.trim(); renderNotes(); }
     }));
     habits.filter(x => has(x.name)).slice(0, 4).forEach(x => out.push({ icon: x.icon, title: x.name, sub: "Habit", run: () => go("habits") }));
+    journal.filter(e => has(e.text)).slice(0, 4).forEach(e => out.push({ icon: e.mood ? MOODS[e.mood - 1][0] : "📔", title: e.text.slice(0, 60), sub: "Journal · " + fmtDate(e.date), run: () => { go("journal"); jrLoad(e.date); } }));
     goals.filter(g => has(g.title)).slice(0, 4).forEach(g => out.push({ icon: g.done ? "🏆" : "🚩", title: g.title, sub: "Goal · " + goalPct(g) + "%", run: () => go("goals") }));
     reminders.filter(r => has(r.text)).slice(0, 4).forEach(r => out.push({ icon: "⏰", title: r.text, sub: "Reminder · " + fmtRem(r), run: () => go("reminders") }));
     expenses.filter(e => has(e.note, e.cat)).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 5).forEach(e => out.push({
@@ -4347,6 +4487,7 @@ function refreshAll() {
     renderHabits();
     renderReminders();
     renderGoals();
+    renderJournal();
     renderCalendar();
     buildDemo();
     renderProfileMeter();
@@ -4690,6 +4831,8 @@ const BADGES = [
     { id: "focus5", icon: "⏱️", name: "Deep focus", desc: "Finish 5 focus sessions", test: () => totalFocus() >= 5 },
     { id: "backup", icon: "💾", name: "Safe and sound", desc: "Download a backup", test: () => !!lsGet("nexoraLastBackup") },
     { id: "pin", icon: "🔐", name: "Locked in", desc: "Turn on PIN lock", test: () => !!getPin() },
+    { id: "jr1", icon: "📔", name: "Dear diary", desc: "Write your first journal entry", test: () => journal.length > 0 },
+    { id: "jr7", icon: "🌙", name: "Reflective", desc: "Journal for 7 days in a row", test: () => jrStreak() >= 7 },
     { id: "goal1", icon: "🚩", name: "Goal setter", desc: "Set your first goal", test: () => goals.length > 0 },
     { id: "goal2", icon: "🥇", name: "Goal achieved", desc: "Achieve a goal", test: () => goals.some(g => g.done) },
     { id: "cloud", icon: "☁️", name: "Everywhere", desc: "Sign in to sync your data", test: () => !!lsGet("nexoraSyncUid") }
@@ -4751,6 +4894,7 @@ function buildInsights() {
         const st = Math.max(...habits.map(x => maxStreak(x.days)));
         if (st >= 3) out.push("Your longest habit streak so far is " + st + " days. Keep going! 🔥");
     }
+    if (journal.length && !jrEntry(today)) out.push("📔 You have not written in your journal today. How are you feeling?");
     const gl = goals.filter(g => !g.done).sort((a, b) => (a.due || "9999") < (b.due || "9999") ? -1 : 1)[0];
     if (gl) out.push("🚩 Goal \"" + gl.title + "\": " + goalPct(gl) + "% done" + (gl.due ? ", " + goalDueText(gl).toLowerCase() : "") + ".");
     const doneWeek = tasks.filter(t => t.done && keysBack(0, 7).includes(t.doneAt)).length;
@@ -4773,11 +4917,11 @@ renderInsight(); checkBadges();
 /* ============ Keyboard shortcuts ============ */
 const SHORTCUTS = [
     ["N", "Quick add"], ["Ctrl + K  or  /", "Search"], ["?", "This help"], ["Esc", "Close a window"],
-    ["G then D", "Dashboard"], ["G then T", "Tasks"], ["G then O", "Goals"], ["G then R", "Reminders"], ["G then C", "Calendar"],
+    ["G then D", "Dashboard"], ["G then T", "Tasks"], ["G then O", "Goals"], ["G then J", "Journal"], ["G then R", "Reminders"], ["G then C", "Calendar"],
     ["G then H", "Habits"], ["G then E", "Expenses"], ["G then N", "Notes"], ["G then F", "Focus"], ["G then S", "Settings"]
 ];
 $("#keysGrid").replaceChildren(...SHORTCUTS.map(([k, t]) => h("div", {}, h("span", { text: t }), h("kbd", { text: k }))));
-const GOTO = { d: "dashboard", t: "tasks", o: "goals", r: "reminders", c: "calendar", h: "habits", e: "expenses", n: "notes", f: "focus", s: "settings" };
+const GOTO = { d: "dashboard", t: "tasks", o: "goals", j: "journal", r: "reminders", c: "calendar", h: "habits", e: "expenses", n: "notes", f: "focus", s: "settings" };
 let gPending = 0;
 const anyModalOpen = () => $$(".modal").some(m => !m.hidden);
 function openKeys() { $("#keysModal").hidden = false; $("#keysClose").focus(); }
