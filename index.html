@@ -639,13 +639,15 @@ textarea { resize: vertical; min-height: 100px; }
 }
 
 /* ---------- Habit Tracker ---------- */
-.habit-add { display: grid; grid-template-columns: 1fr 150px auto; gap: 10px; align-items: end; }
+.habit-add { display: grid; grid-template-columns: 1fr 150px 190px auto; gap: 10px; align-items: end; }
 .habit-add label { margin-top: 0; }
 .habit { margin-bottom: 16px; }
 .habit-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .habit-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .habit-title strong { overflow-wrap: anywhere; font-size: 1.05rem; }
 .habit-ico { font-size: 1.5rem; }
+.habit-time { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); border: 1px solid var(--border); border-radius: 99px; padding: 2px 6px 2px 10px; }
+.habit-time input { background: transparent; border: 0; color: var(--text); font: inherit; font-size: .8rem; padding: 2px; width: auto; min-width: 0; }
 .habit-meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
 .habit-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
 .day {
@@ -660,7 +662,8 @@ textarea { resize: vertical; min-height: 100px; }
 .day.today { box-shadow: 0 0 0 2px var(--accent); }
 #expList .badge { white-space: nowrap; }
 @media (max-width: 860px) {
-    .habit-add { grid-template-columns: 1fr 120px; }
+    .habit-add { grid-template-columns: 1fr 1fr; }
+    .habit-add > :first-child { grid-column: 1 / -1; }
     .habit-add button { grid-column: 1 / -1; }
     #expList .task { flex-wrap: wrap; }
     #expList .t-main { flex: 1 1 100%; }
@@ -1332,6 +1335,10 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
                             <option value="💻">💻 Coding</option>
                             <option value="⭐">⭐ Other</option>
                         </select>
+                    </div>
+                    <div>
+                        <label for="habitTime">Remind me at (optional)</label>
+                        <input id="habitTime" type="time">
                     </div>
                     <button class="btn primary" type="submit">Add</button>
                 </form>
@@ -3592,7 +3599,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.29";
+const APP_VERSION = "1.30";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -3686,6 +3693,7 @@ function cleanHabits(list) {
             id: String(x.id || uid()),
             name: x.name.trim().slice(0, 40),
             icon: HABIT_ICONS.includes(x.icon) ? x.icon : "⭐",
+            time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(x.time || "")) ? x.time : "",
             days: Array.from(new Set((Array.isArray(x.days) ? x.days : [])
                 .filter(d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort().slice(-3700)
         }));
@@ -3768,7 +3776,15 @@ function renderHabits() {
             h("div", { class: "habit-meta" },
                 h("span", { class: "badge", text: "🔥 " + streak + (streak === 1 ? " day streak" : " day streak") }),
                 h("span", { class: "badge", text: "Best " + habitBest(hb.days) }),
-                h("span", { class: "badge", text: hb.days.length + " total" })),
+                h("span", { class: "badge", text: hb.days.length + " total" }),
+                h("label", { class: "habit-time", title: "Reminder time" }, "⏰",
+                    h("input", {
+                        type: "time", value: hb.time || "", "aria-label": "Reminder time for " + hb.name,
+                        onchange: ev => {
+                            hb.time = /^([01]\d|2[0-3]):[0-5]\d$/.test(ev.target.value) ? ev.target.value : "";
+                            saveHabits(); askHabitNotif(hb.time); toast(hb.time ? "Reminder set for " + hb.time + " ⏰" : "Reminder removed");
+                        }
+                    }))),
             h("div", { class: "habit-week" }, ...days));
     });
 
@@ -3783,9 +3799,12 @@ $("#habitForm").addEventListener("submit", e => {
     if (!name) return;
     if (habits.length >= 50) { toast("You can track up to 50 habits"); return; }
     const icon = HABIT_ICONS.includes($("#habitIcon").value) ? $("#habitIcon").value : "⭐";
-    habits.push({ id: uid(), name: name.slice(0, 40), icon, days: [] });
+    const ht = $("#habitTime").value;
+    const time = /^([01]\d|2[0-3]):[0-5]\d$/.test(ht) ? ht : "";
+    habits.push({ id: uid(), name: name.slice(0, 40), icon, time, days: [] });
+    askHabitNotif(time);
     saveHabits();
-    $("#habitName").value = "";
+    $("#habitName").value = ""; $("#habitTime").value = "";
     renderHabits();
     toast("Habit added");
 });
@@ -4194,6 +4213,28 @@ function checkReminders() {
     showBanner(due.map(r => r.text));
     renderReminders();
     renderDashboard();
+}
+
+/* ============ Habit reminders ============ */
+async function askHabitNotif(time) {
+    if (!time || !notifSupported() || Notification.permission !== "default") return;
+    try { await Notification.requestPermission(); } catch {}
+    renderPerm();
+}
+
+function checkHabitReminders() {
+    const now = new Date(), today = dayKey(now), mins = now.getHours() * 60 + now.getMinutes();
+    let log = store.get("nexoraHabitNotified", {});
+    if (!log || log.date !== today || !Array.isArray(log.ids)) log = { date: today, ids: [] };
+    const due = habits.filter(hb => {
+        if (!hb.time || hb.days.includes(today) || log.ids.includes(hb.id)) return false;
+        const [hh, mm] = hb.time.split(":").map(Number), diff = mins - (hh * 60 + mm);
+        return diff >= 0 && diff <= 180;
+    });
+    if (!due.length) return;
+    due.forEach(hb => { log.ids.push(hb.id); systemNotify("Time for your habit: " + hb.icon + " " + hb.name); });
+    localStorage.setItem("nexoraHabitNotified", JSON.stringify(log));
+    showBanner(due.map(hb => "Time for your habit: " + hb.icon + " " + hb.name));
 }
 
 /* ============ Weekly chart ============ */
@@ -4659,8 +4700,9 @@ renderExpenses();
 renderHabits();
 renderReminders();
 checkReminders();
-setInterval(checkReminders, 15000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) checkReminders(); });
+checkHabitReminders();
+setInterval(() => { checkReminders(); checkHabitReminders(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkReminders(); checkHabitReminders(); } });
 renderTasks();
 renderNotes();
 renderTimer();
