@@ -668,6 +668,18 @@ textarea { resize: vertical; min-height: 100px; }
 }
 
 /* ---------- Reminders & weekly chart ---------- */
+/* Bills */
+.bill-add { display: grid; grid-template-columns: 1.4fr .8fr .9fr 1fr auto; gap: 10px; align-items: end; }
+.bill-add label { margin-top: 0; }
+@media (max-width: 900px) { .bill-add { grid-template-columns: 1fr 1fr; } .bill-add > :first-child, .bill-add > button { grid-column: 1 / -1; } }
+.bill-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; }
+.bill-sum small { display: block; color: var(--muted); margin-bottom: 4px; }
+.bill-sum strong { font-size: 1.25rem; }
+.bill-item .bi-ic { font-size: 1.5rem; }
+.bill-item .bi-amt { font-weight: 700; white-space: nowrap; }
+.bill-item .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .75rem; }
+.bill-item .badge.soon { color: var(--warn); border-color: rgba(245, 158, 11, .5); }
+@media (max-width: 700px) { .bill-item { flex-wrap: wrap; } .bill-item .t-main { flex: 1 1 60%; } }
 /* Journal */
 .jr-moods { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; }
 .jr-mood { flex: 1; min-width: 56px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--card2); color: var(--muted); font: inherit; font-size: .72rem; cursor: pointer; transition: transform .15s, border-color .15s; }
@@ -1054,6 +1066,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         <div class="nav-group">Life</div>
         <button class="nav-btn" data-view="habits"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span class="lb">Habits</span></button>
         <button class="nav-btn mob-hide" data-view="expenses"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span><span class="lb">Expenses</span></button>
+        <button class="nav-btn mob-hide" data-view="bills"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg></span><span class="lb">Bills</span></button>
         <button class="nav-btn mob-hide" data-view="journal"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20"/></svg></span><span class="lb">Journal</span></button>
         <button class="nav-btn mob-hide" data-view="notes"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg></span><span class="lb">Notes</span></button>
         <div class="nav-group">Career</div>
@@ -1073,6 +1086,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
             <button data-view="reminders"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>Reminders</button>
             <button data-view="focus"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>Focus</button>
             <button data-view="expenses"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>Expenses</button>
+            <button data-view="bills"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/></svg></span>Bills</button>
             <button data-view="journal"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20"/></svg></span>Journal</button>
             <button data-view="notes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></svg></span>Notes</button>
             <button data-view="profile"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profile</button>
@@ -1405,6 +1419,42 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         </section>
 
         <!-- Notes -->
+        <section class="view" id="view-bills">
+            <div class="card">
+                <form id="billForm" class="bill-add">
+                    <div>
+                        <label for="billName">Bill or subscription</label>
+                        <input id="billName" required maxlength="60" placeholder="e.g. Internet, Netflix, Fees">
+                    </div>
+                    <div>
+                        <label for="billAmount">Amount</label>
+                        <input id="billAmount" type="number" min="1" step="any" required placeholder="0">
+                    </div>
+                    <div>
+                        <label for="billCycle">Repeats</label>
+                        <select id="billCycle">
+                            <option value="monthly">Every month</option>
+                            <option value="weekly">Every week</option>
+                            <option value="yearly">Every year</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="billNext">Next due date</label>
+                        <input id="billNext" type="date" required>
+                    </div>
+                    <button class="btn primary" type="submit">Add bill</button>
+                </form>
+            </div>
+            <div class="card" id="billStats">
+                <div class="bill-sum">
+                    <div><small>Per month</small><strong id="billMonthly">0</strong></div>
+                    <div><small>Per year</small><strong id="billYearly">0</strong></div>
+                    <div><small>Due in 7 days</small><strong id="billSoon">0</strong></div>
+                </div>
+            </div>
+            <ul class="list" id="billList"></ul>
+        </section>
+
         <section class="view" id="view-journal">
             <div class="card">
                 <h3 style="margin:0 0 4px">How are you feeling?</h3>
@@ -2302,7 +2352,7 @@ function h(tag, attrs, ...kids) {
 }
 
 /* Sync state (declared early because store.set uses it) */
-const SYNC_KEYS = ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals", "nexoraJournal"];
+const SYNC_KEYS = ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals", "nexoraJournal", "nexoraBills"];
 let syncApplying = false, cloudUser = null, syncTimer = null;
 let fb = null, cloudState = "loading", cloudMsg = "", lastSynced = 0, cloudUnsub = null;
 
@@ -2392,7 +2442,7 @@ let notes = cleanNotes(getNotes());
 /* ============ Navigation ============ */
 const TITLES = {
     dashboard: "Dashboard", profile: "Smart Profile", tasks: "Tasks",
-    notes: "Notes", reminders: "Reminders", goals: "Goals", journal: "Journal", calendar: "Calendar", habits: "Habit Tracker", expenses: "Expense Tracker", cv: "CV Builder", writer: "Message Writer", focus: "Focus Timer", settings: "Settings"
+    notes: "Notes", reminders: "Reminders", goals: "Goals", journal: "Journal", bills: "Bills", calendar: "Calendar", habits: "Habit Tracker", expenses: "Expense Tracker", cv: "CV Builder", writer: "Message Writer", focus: "Focus Timer", settings: "Settings"
 };
 
 function go(view) {
@@ -2415,6 +2465,7 @@ function go(view) {
     if (view === "reminders") renderReminders();
     if (view === "goals") renderGoals();
     if (view === "journal") renderJournal();
+    if (view === "bills") renderBills();
     if (view === "calendar") renderCalendar();
     if (view === "focus") renderSessions();
 }
@@ -3091,7 +3142,7 @@ $("#modes").addEventListener("click", e => {
 function snapshot() {
     return {
         app: "nexora", version: 1, exported: new Date().toISOString(),
-        profile: getProfile(), tasks, notes, cv, expenses, habits, budget, reminders, goals, journal, currency, sessions: getSessions(),
+        profile: getProfile(), tasks, notes, cv, expenses, habits, budget, reminders, goals, journal, bills, currency, sessions: getSessions(),
         theme: store.get("nexoraTheme", "dark")
     };
 }
@@ -3121,6 +3172,8 @@ function applyData(d, withTheme) {
     store.set("nexoraGoals", goals);
     journal = cleanJournal(d.journal);
     store.set("nexoraJournal", journal);
+    bills = cleanBills(d.bills);
+    store.set("nexoraBills", bills);
     currency = cleanCurrency(d.currency);
     store.set("nexoraCurrency", currency);
     $("#expAmountLabel").textContent = "Amount (" + currency + ")";
@@ -3185,8 +3238,8 @@ $("#resetBtn").addEventListener("click", () => {
     if (!confirm(cloudUser
         ? "Delete ALL your Nexora data from this device AND your online account? This cannot be undone."
         : "Delete ALL your Nexora data from this browser? This cannot be undone.")) return;
-    ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals", "nexoraJournal"].forEach(k => localStorage.removeItem(k));
-    tasks = []; notes = []; cv = cleanCV({}); expenses = []; habits = []; budget = 0; reminders = []; goals = []; journal = []; currency = "Rs";
+    ["nexoraProfile", "nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraCV", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraCurrency", "nexoraGoals", "nexoraJournal", "nexoraBills"].forEach(k => localStorage.removeItem(k));
+    tasks = []; notes = []; cv = cleanCV({}); expenses = []; habits = []; budget = 0; reminders = []; goals = []; journal = []; bills = []; currency = "Rs";
     markModified();
     refreshAll();
     toast("All data deleted");
@@ -3539,7 +3592,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.28";
+const APP_VERSION = "1.29";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -3735,6 +3788,101 @@ $("#habitForm").addEventListener("submit", e => {
     $("#habitName").value = "";
     renderHabits();
     toast("Habit added");
+});
+
+/* ============ Bills and subscriptions ============ */
+const BILL_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const BILL_CYCLES = ["monthly", "weekly", "yearly"];
+
+function cleanBills(list) {
+    return (Array.isArray(list) ? list : []).slice(0, 200)
+        .filter(b => b && typeof b === "object" && typeof b.name === "string" && b.name.trim()
+            && Number.isFinite(Number(b.amount)) && Number(b.amount) > 0 && Number(b.amount) < 1e10
+            && BILL_DATE.test(String(b.next || "")))
+        .map(b => ({
+            id: String(b.id || uid()), name: b.name.trim().slice(0, 60),
+            amount: Math.round(Number(b.amount) * 100) / 100,
+            cycle: BILL_CYCLES.includes(b.cycle) ? b.cycle : "monthly",
+            next: b.next
+        }));
+}
+
+let bills = cleanBills(store.get("nexoraBills", []));
+function saveBills() { store.set("nexoraBills", bills); markModified(); }
+
+function billAdvance(dateStr, cycle) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    let dt;
+    if (cycle === "weekly") dt = new Date(y, m - 1, d + 7);
+    else if (cycle === "yearly") { dt = new Date(y + 1, m - 1, 1); dt.setDate(Math.min(d, new Date(y + 1, m, 0).getDate())); }
+    else { dt = new Date(y, m, 1); dt.setDate(Math.min(d, new Date(y, m + 1, 0).getDate())); }
+    return dayKey(dt);
+}
+function billDays(b) {
+    return Math.round((new Date(b.next + "T00:00:00") - new Date(todayStr() + "T00:00:00")) / 86400000);
+}
+function billDueText(b) {
+    const d = billDays(b);
+    if (d < 0) return Math.abs(d) + (d === -1 ? " day overdue" : " days overdue");
+    if (d === 0) return "Due today";
+    return "Due in " + d + (d === 1 ? " day" : " days");
+}
+const billMonthly = b => b.cycle === "weekly" ? b.amount * 52 / 12 : b.cycle === "yearly" ? b.amount / 12 : b.amount;
+const BILL_CYCLE_TEXT = { monthly: "Every month", weekly: "Every week", yearly: "Every year" };
+
+function renderBills() {
+    const list = bills.slice().sort((a, b) => (a.next < b.next ? -1 : a.next > b.next ? 1 : 0));
+    const month = bills.reduce((a, b) => a + billMonthly(b), 0);
+    $("#billMonthly").textContent = money(Math.round(month));
+    $("#billYearly").textContent = money(Math.round(month * 12));
+    $("#billSoon").textContent = String(bills.filter(b => billDays(b) <= 7).length);
+    $("#billList").replaceChildren(...(list.length ? list.map(b => {
+        const d = billDays(b);
+        return h("li", { class: "task bill-item" },
+            h("span", { class: "bi-ic", text: "🧾" }),
+            h("div", { class: "t-main" },
+                h("div", { class: "t-text", text: b.name }),
+                h("div", { class: "t-meta" },
+                    h("span", { class: "badge" + (d < 0 ? " overdue" : d <= 7 ? " soon" : ""), text: billDueText(b), title: fmtDate(b.next) }),
+                    " ", h("small", { text: BILL_CYCLE_TEXT[b.cycle] + " · " + fmtDate(b.next) }))),
+            h("span", { class: "bi-amt", text: money(b.amount) }),
+            h("button", {
+                class: "btn small primary", type: "button", text: "Mark paid",
+                onclick: () => {
+                    const before = b.next;
+                    expenses.push({ id: uid(), type: "expense", amount: b.amount, cat: "Bills", date: todayStr(), note: b.name });
+                    b.next = billAdvance(b.next, b.cycle);
+                    const expId = expenses[expenses.length - 1].id;
+                    saveExpenses(); saveBills(); renderBills(); renderExpenses(); renderDashboard();
+                    toast("Paid ✔ Added to Expenses. Next: " + fmtDate(b.next));
+                    offerUndo("Marked as paid", () => {
+                        expenses = expenses.filter(x => x.id !== expId); b.next = before;
+                        saveExpenses(); saveBills(); renderBills(); renderExpenses(); renderDashboard();
+                    });
+                }
+            }),
+            h("button", {
+                class: "btn small danger", type: "button", text: "Remove",
+                onclick: () => {
+                    const i = bills.findIndex(x => x.id === b.id), item = bills[i];
+                    bills = bills.filter(x => x.id !== b.id); saveBills(); renderBills(); renderDashboard();
+                    offerUndo("Bill removed", () => { bills.splice(Math.min(i, bills.length), 0, item); saveBills(); renderBills(); renderDashboard(); });
+                }
+            }));
+    }) : [h("li", { class: "empty" }, h("span", { class: "big", text: "🧾" }), "No bills yet. Add your first bill or subscription above.")]));
+}
+
+$("#billNext").addEventListener("focus", () => { if (!$("#billNext").value) $("#billNext").value = todayStr(); });
+$("#billForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("#billName").value.trim(), amount = Number($("#billAmount").value), next = $("#billNext").value, cycle = $("#billCycle").value;
+    if (!name || !(amount > 0) || !BILL_DATE.test(next)) return;
+    if (bills.length >= 200) { toast("Too many bills, remove some first"); return; }
+    bills.push({ id: uid(), name: name.slice(0, 60), amount: Math.round(amount * 100) / 100, cycle: BILL_CYCLES.includes(cycle) ? cycle : "monthly", next });
+    saveBills();
+    $("#billName").value = ""; $("#billAmount").value = ""; $("#billNext").value = "";
+    renderBills(); renderDashboard();
+    toast("Bill added 🧾");
 });
 
 /* ============ Journal ============ */
@@ -4067,7 +4215,7 @@ function renderWeek() {
 }
 
 /* ============ Global search (Ctrl+K) ============ */
-const VIEW_ICONS = { dashboard: "🏠", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", journal: "📔", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
+const VIEW_ICONS = { dashboard: "🏠", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", journal: "📔", bills: "🧾", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
 let searchSel = 0, searchList = [], searchReturn = null;
 
 function buildSearch(q) {
@@ -4093,6 +4241,7 @@ function buildSearch(q) {
         run: () => { go("notes"); $("#noteSearch").value = q.trim(); renderNotes(); }
     }));
     habits.filter(x => has(x.name)).slice(0, 4).forEach(x => out.push({ icon: x.icon, title: x.name, sub: "Habit", run: () => go("habits") }));
+    bills.filter(b => has(b.name)).slice(0, 4).forEach(b => out.push({ icon: "🧾", title: b.name, sub: "Bill · " + money(b.amount) + " · " + billDueText(b), run: () => go("bills") }));
     journal.filter(e => has(e.text)).slice(0, 4).forEach(e => out.push({ icon: e.mood ? MOODS[e.mood - 1][0] : "📔", title: e.text.slice(0, 60), sub: "Journal · " + fmtDate(e.date), run: () => { go("journal"); jrLoad(e.date); } }));
     goals.filter(g => has(g.title)).slice(0, 4).forEach(g => out.push({ icon: g.done ? "🏆" : "🚩", title: g.title, sub: "Goal · " + goalPct(g) + "%", run: () => go("goals") }));
     reminders.filter(r => has(r.text)).slice(0, 4).forEach(r => out.push({ icon: "⏰", title: r.text, sub: "Reminder · " + fmtRem(r), run: () => go("reminders") }));
@@ -4488,6 +4637,7 @@ function refreshAll() {
     renderReminders();
     renderGoals();
     renderJournal();
+    renderBills();
     renderCalendar();
     buildDemo();
     renderProfileMeter();
@@ -4831,6 +4981,7 @@ const BADGES = [
     { id: "focus5", icon: "⏱️", name: "Deep focus", desc: "Finish 5 focus sessions", test: () => totalFocus() >= 5 },
     { id: "backup", icon: "💾", name: "Safe and sound", desc: "Download a backup", test: () => !!lsGet("nexoraLastBackup") },
     { id: "pin", icon: "🔐", name: "Locked in", desc: "Turn on PIN lock", test: () => !!getPin() },
+    { id: "bill1", icon: "🧾", name: "Bill keeper", desc: "Add your first bill", test: () => bills.length > 0 },
     { id: "jr1", icon: "📔", name: "Dear diary", desc: "Write your first journal entry", test: () => journal.length > 0 },
     { id: "jr7", icon: "🌙", name: "Reflective", desc: "Journal for 7 days in a row", test: () => jrStreak() >= 7 },
     { id: "goal1", icon: "🚩", name: "Goal setter", desc: "Set your first goal", test: () => goals.length > 0 },
@@ -4894,6 +5045,8 @@ function buildInsights() {
         const st = Math.max(...habits.map(x => maxStreak(x.days)));
         if (st >= 3) out.push("Your longest habit streak so far is " + st + " days. Keep going! 🔥");
     }
+    const nb = bills.slice().sort((a, b) => (a.next < b.next ? -1 : 1))[0];
+    if (nb && billDays(nb) <= 7) out.push("🧾 " + nb.name + " (" + money(nb.amount) + "): " + billDueText(nb).toLowerCase() + ".");
     if (journal.length && !jrEntry(today)) out.push("📔 You have not written in your journal today. How are you feeling?");
     const gl = goals.filter(g => !g.done).sort((a, b) => (a.due || "9999") < (b.due || "9999") ? -1 : 1)[0];
     if (gl) out.push("🚩 Goal \"" + gl.title + "\": " + goalPct(gl) + "% done" + (gl.due ? ", " + goalDueText(gl).toLowerCase() : "") + ".");
@@ -4917,11 +5070,11 @@ renderInsight(); checkBadges();
 /* ============ Keyboard shortcuts ============ */
 const SHORTCUTS = [
     ["N", "Quick add"], ["Ctrl + K  or  /", "Search"], ["?", "This help"], ["Esc", "Close a window"],
-    ["G then D", "Dashboard"], ["G then T", "Tasks"], ["G then O", "Goals"], ["G then J", "Journal"], ["G then R", "Reminders"], ["G then C", "Calendar"],
+    ["G then D", "Dashboard"], ["G then T", "Tasks"], ["G then O", "Goals"], ["G then J", "Journal"], ["G then B", "Bills"], ["G then R", "Reminders"], ["G then C", "Calendar"],
     ["G then H", "Habits"], ["G then E", "Expenses"], ["G then N", "Notes"], ["G then F", "Focus"], ["G then S", "Settings"]
 ];
 $("#keysGrid").replaceChildren(...SHORTCUTS.map(([k, t]) => h("div", {}, h("span", { text: t }), h("kbd", { text: k }))));
-const GOTO = { d: "dashboard", t: "tasks", o: "goals", j: "journal", r: "reminders", c: "calendar", h: "habits", e: "expenses", n: "notes", f: "focus", s: "settings" };
+const GOTO = { d: "dashboard", t: "tasks", o: "goals", j: "journal", b: "bills", r: "reminders", c: "calendar", h: "habits", e: "expenses", n: "notes", f: "focus", s: "settings" };
 let gPending = 0;
 const anyModalOpen = () => $$(".modal").some(m => !m.hidden);
 function openKeys() { $("#keysModal").hidden = false; $("#keysClose").focus(); }
