@@ -671,6 +671,15 @@ textarea { resize: vertical; min-height: 100px; }
 }
 
 /* ---------- Reminders & weekly chart ---------- */
+/* Sample mode */
+.demo-promo { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; border-color: rgba(var(--accent-rgb), .5); background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), rgba(var(--accent2-rgb), .10)); }
+.demo-promo[hidden] { display: none; }
+.demo-promo p { margin: 4px 0 0; color: var(--muted); }
+.demo-bar { position: fixed; z-index: 120; left: 270px; bottom: 18px; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 99px; background: var(--card); border: 1px solid var(--accent); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); font-size: .88rem; font-weight: 600; }
+.demo-bar[hidden] { display: none; }
+@media (max-width: 860px) { .demo-bar { left: 16px; bottom: 84px; } }
+html[dir="rtl"] .demo-bar { left: auto; right: 270px; }
+@media (max-width: 860px) { html[dir="rtl"] .demo-bar { right: 16px; left: auto; } }
 /* Bills */
 .bill-add { display: grid; grid-template-columns: 1.4fr .8fr .9fr 1fr auto; gap: 10px; align-items: end; }
 .bill-add label { margin-top: 0; }
@@ -985,6 +994,10 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
 </head>
 
 <body>
+<div class="demo-bar" id="demoBar" hidden>
+    <span>🎬 Sample data</span>
+    <button class="btn small" id="demoExit" type="button">Exit sample mode</button>
+</div>
 <div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden><span id="undoMsg"></span><button type="button" id="undoBtn">Undo</button></div>
 <div class="modal" id="badgeModal" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="badgeTitle" style="padding:20px">
@@ -1112,6 +1125,13 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         <!-- Dashboard -->
         <section class="view" id="view-dashboard">
             <div class="backup-strip" id="backupStrip" hidden></div>
+            <div class="card demo-promo" id="demoPromo" hidden>
+                <div>
+                    <strong>👋 New here?</strong>
+                    <p>See Nexora full of example data in one click. Your own data is never touched.</p>
+                </div>
+                <button class="btn primary" id="demoStart" type="button">Try with sample data</button>
+            </div>
             <div class="card hero">
                 <div>
                     <h1 id="greet">Welcome</h1>
@@ -1754,6 +1774,8 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
                     <button class="btn danger" id="resetBtn" type="button">Delete all data</button>
                 </div>
                 <input type="file" id="importFile" accept="application/json" hidden>
+                <p style="font-size:.85rem;margin:14px 0 8px">Want to see how Nexora looks when it is full? Sample mode shows example data. Your own data stays safe and comes back when you exit.</p>
+                <button class="btn" id="demoBtn" type="button">Try with sample data</button>
             </div>
             <div class="card">
                 <h2>About Nexora</h2>
@@ -2525,6 +2547,7 @@ function renderDashHabits() {
 }
 
 function renderDashboard() {
+    updateDemoUI();
     const p = getProfile();
     const hr = new Date().getHours();
     const part = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
@@ -3208,6 +3231,7 @@ async function copyShareLink() {
 }
 
 $("#exportBtn").addEventListener("click", () => {
+    if (inDemo()) { toast("Exit sample mode first"); return; }
     const data = snapshot();
     const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     const a = h("a", { href: url, download: "nexora-backup-" + todayStr() + ".json" });
@@ -3220,7 +3244,7 @@ $("#exportBtn").addEventListener("click", () => {
     toast("Backup downloaded");
 });
 
-$("#importBtn").addEventListener("click", () => $("#importFile").click());
+$("#importBtn").addEventListener("click", () => { if (inDemo()) { toast("Exit sample mode first"); return; } $("#importFile").click(); });
 
 $("#importFile").addEventListener("change", e => {
     const file = e.target.files[0];
@@ -3242,6 +3266,7 @@ $("#importFile").addEventListener("change", e => {
 });
 
 $("#resetBtn").addEventListener("click", () => {
+    if (inDemo()) { toast("Exit sample mode first"); return; }
     if (!confirm(cloudUser
         ? "Delete ALL your Nexora data from this device AND your online account? This cannot be undone."
         : "Delete ALL your Nexora data from this browser? This cannot be undone.")) return;
@@ -3599,7 +3624,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.30";
+const APP_VERSION = "1.31";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -3808,6 +3833,115 @@ $("#habitForm").addEventListener("submit", e => {
     renderHabits();
     toast("Habit added");
 });
+
+/* ============ Sample mode ============ */
+const DEMO_KEYS = ["nexoraTasks", "nexoraNotes", "nexoraSessions", "nexoraExpenses", "nexoraHabits", "nexoraBudget", "nexoraReminders", "nexoraGoals", "nexoraJournal", "nexoraBills", "nexoraBadges", "nexoraHabitNotified"];
+function inDemo() { try { return localStorage.getItem("nexoraDemo") === "1"; } catch { return false; } }
+function isEmptyApp() {
+    return !tasks.length && !notes.length && !expenses.length && !habits.length && !goals.length && !journal.length && !bills.length && !reminders.length;
+}
+
+function buildSampleData() {
+    const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d); };
+    const at = (n, hm) => day(n) + "T" + hm;
+    const ts = n => Date.now() + n * 864e5;
+    const T = (text, priority, due, doneAt) => ({ id: uid(), text, done: !!doneAt, doneAt: doneAt || "", priority, due: due === null ? "" : day(due), repeat: "", spawned: false });
+    const lastDays = (list) => list.map(n => day(-n));
+    const expense = (n, cat, amount, note) => ({ id: uid(), type: "expense", amount, cat, date: day(n), note });
+    return {
+        nexoraTasks: [
+            T("Finish assignment", "high", 2), T("Buy groceries", "medium", 1), T("Call Ammi", "low", 0),
+            T("Prepare CV for internship", "high", 5), T("Reply to emails", "medium", -1), T("Plan weekend trip", "medium", 7),
+            T("Read 20 pages of a book", "low", null, day(0)), T("Submit fee voucher", "medium", null, day(-1)),
+            T("Clean my room", "low", null, day(-2)), T("Revise notes", "high", null, day(-3))
+        ],
+        nexoraNotes: [
+            { id: uid(), title: "Ideas for my project", body: "- Add a dark mode\n- Try a study planner\n- Share it with friends", date: ts(-1), pinned: true, color: "purple", tags: [] },
+            { id: uid(), title: "Shopping list", body: "Rice, eggs, milk, fruit, bread", date: ts(-2), pinned: false, color: "green", tags: [] },
+            { id: uid(), title: "Quotes I like", body: "Small steps every day.", date: ts(-4), pinned: false, color: "amber", tags: [] }
+        ],
+        nexoraSessions: { [day(0)]: 2, [day(-1)]: 3, [day(-2)]: 1, [day(-3)]: 4, [day(-5)]: 2, [day(-6)]: 3 },
+        nexoraExpenses: [
+            { id: uid(), type: "income", amount: 25000, cat: "Pocket money", date: day(-12), note: "Monthly" },
+            expense(-11, "Food", 650, "Lunch with friends"), expense(-10, "Transport", 300, "Rickshaw"), expense(-9, "Shopping", 2400, "Shoes"),
+            expense(-8, "Education", 1500, "Online course"), expense(-7, "Food", 480, "Groceries"), expense(-6, "Bills", 3000, "Internet"),
+            expense(-5, "Fun", 900, "Movie"), expense(-4, "Food", 350, "Snacks"), expense(-3, "Transport", 250, "Bus"),
+            expense(-2, "Health", 700, "Medicine"), expense(-1, "Food", 520, "Dinner"), expense(0, "Transport", 200, "Rickshaw")
+        ],
+        nexoraBudget: 20000,
+        nexoraHabits: [
+            { id: uid(), name: "Drink 8 glasses of water", icon: "💧", time: "", days: lastDays([0, 1, 2, 3, 4, 6, 7, 8, 10]) },
+            { id: uid(), name: "Study for 1 hour", icon: "📚", time: "", days: lastDays([0, 1, 2, 3, 4, 5]) },
+            { id: uid(), name: "Exercise", icon: "🏃", time: "", days: lastDays([1, 3, 6]) }
+        ],
+        nexoraReminders: [
+            { id: uid(), text: "Submit assignment", at: at(1, "18:00"), fired: false },
+            { id: uid(), text: "Meeting with study group", at: at(3, "09:30"), fired: false }
+        ],
+        nexoraGoals: [
+            { id: uid(), title: "Finish my first app", due: day(20), steps: [
+                { id: uid(), text: "Design the screens", done: true }, { id: uid(), text: "Build the features", done: true },
+                { id: uid(), text: "Test on my phone", done: true }, { id: uid(), text: "Add languages", done: false }, { id: uid(), text: "Show it to family", done: false }], done: false, doneAt: "" },
+            { id: uid(), title: "Learn IELTS", due: day(60), steps: [
+                { id: uid(), text: "Take a practice test", done: true }, { id: uid(), text: "Learn 20 new words a week", done: false }, { id: uid(), text: "Book the exam", done: false }], done: false, doneAt: "" },
+            { id: uid(), title: "Complete a web course", due: "", steps: [], done: true, doneAt: day(-5) }
+        ],
+        nexoraJournal: [
+            { date: day(0), mood: 4, text: "A productive day. I tried Nexora and organised my tasks." },
+            { date: day(-1), mood: 3, text: "Normal day. A bit tired but I finished my work." },
+            { date: day(-2), mood: 5, text: "Great day! Met my friends and had a lovely dinner." },
+            { date: day(-3), mood: 4, text: "Studied well and exercised." },
+            { date: day(-4), mood: 2, text: "Felt low today. Tomorrow will be better." },
+            { date: day(-6), mood: 4, text: "Good progress on my project." },
+            { date: day(-7), mood: 5, text: "Weekend trip. So much fun!" }
+        ],
+        nexoraBills: [
+            { id: uid(), name: "Internet", amount: 3000, cycle: "monthly", next: day(4) },
+            { id: uid(), name: "Netflix", amount: 1200, cycle: "monthly", next: day(12) },
+            { id: uid(), name: "Mobile package", amount: 800, cycle: "weekly", next: day(2) },
+            { id: uid(), name: "Domain name", amount: 1500, cycle: "yearly", next: day(120) }
+        ],
+        nexoraBadges: null,
+        nexoraHabitNotified: null
+    };
+}
+
+function startDemo() {
+    if (inDemo()) return;
+    if (!isEmptyApp() && !confirm("Sample mode shows example data.\n\nYour own data is kept safe and comes back when you exit sample mode. Continue?")) return;
+    try {
+        const bk = {};
+        DEMO_KEYS.forEach(k => { bk[k] = localStorage.getItem(k); });
+        localStorage.setItem("nexoraDemoBackup", JSON.stringify(bk));
+        const d = buildSampleData();
+        Object.keys(d).forEach(k => { if (d[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(d[k])); });
+        localStorage.setItem("nexoraDemo", "1");
+    } catch { toast("Could not start sample mode"); return; }
+    location.reload();
+}
+
+function exitDemo() {
+    try {
+        const raw = localStorage.getItem("nexoraDemoBackup");
+        if (raw) {
+            const bk = JSON.parse(raw);
+            DEMO_KEYS.forEach(k => { if (bk[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, bk[k]); });
+            localStorage.removeItem("nexoraDemoBackup");
+        }
+        localStorage.removeItem("nexoraDemo");
+    } catch { toast("Could not exit sample mode"); return; }
+    location.reload();
+}
+
+function updateDemoUI() {
+    const demo = inDemo();
+    $("#demoBar").hidden = !demo;
+    $("#demoPromo").hidden = demo || !isEmptyApp();
+    $("#demoBtn").textContent = demo ? "Exit sample mode" : "Try with sample data";
+}
+$("#demoStart").addEventListener("click", startDemo);
+$("#demoBtn").addEventListener("click", () => { if (inDemo()) exitDemo(); else startDemo(); });
+$("#demoExit").addEventListener("click", exitDemo);
 
 /* ============ Bills and subscriptions ============ */
 const BILL_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -4514,6 +4648,7 @@ function getMod() { return Number(localStorage.getItem("nexoraMod")) || 0; }
 function setMod(n) { try { localStorage.setItem("nexoraMod", String(n)); } catch {} }
 
 function markModified() {
+    if (inDemo()) return;
     setMod(Date.now());
     scheduleSync();
 }
@@ -4535,7 +4670,7 @@ function cloudError(err, fallback) {
 
 async function pushNow() {
     clearTimeout(syncTimer);
-    if (!cloudUser || !fb) return;
+    if (!cloudUser || !fb || inDemo()) return;
     if (!navigator.onLine) { cloudState = "offline-in"; renderSync(); return; }
     const json = JSON.stringify(snapshot());
     if (json.length > 900000) { cloudState = "error"; cloudMsg = "Your data is too large to sync online (over 900 KB). Remove some notes or old entries."; renderSync(); return; }
@@ -4579,7 +4714,7 @@ function pullRemote(remote) {
 }
 
 function handleSnap(snap, user) {
-    if (!cloudUser || cloudUser.uid !== user.uid) return;
+    if (!cloudUser || cloudUser.uid !== user.uid || inDemo()) return;
     const remote = snap.exists() ? parseRemote(snap.data()) : null;
     const mod = getMod();
     const linked = localStorage.getItem("nexoraSyncUid") === user.uid;
@@ -4931,7 +5066,7 @@ $("#lockForm").addEventListener("submit", async e => {
 $("#lockForgot").addEventListener("click", () => {
     if (!confirm("Forgot your PIN?\n\nThis removes the PIN and erases Nexora data on THIS device only. If you are signed in with Google, your online copy stays safe and comes back when you sign in again. Without sign-in, the data is lost.\n\nContinue?")) return;
     try {
-        SYNC_KEYS.concat([PIN_KEY, "nexoraMod", "nexoraSyncUid"]).forEach(k => localStorage.removeItem(k));
+        SYNC_KEYS.concat([PIN_KEY, "nexoraMod", "nexoraSyncUid", "nexoraDemo", "nexoraDemoBackup"]).forEach(k => localStorage.removeItem(k));
     } catch {}
     location.reload();
 });
