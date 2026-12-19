@@ -712,6 +712,23 @@ html[dir="rtl"] .demo-bar { left: auto; right: 270px; }
 .jr-entry .badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .75rem; margin-bottom: 4px; }
 /* Goals */
 .goal-list { display: grid; gap: 14px; margin-top: 14px; }
+.as-card { display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin: 0 auto; }
+.as-log { display: flex; flex-direction: column; gap: 10px; height: min(56vh, 520px); overflow-y: auto; padding: 4px 2px; }
+.as-msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; line-height: 1.45; font-size: .95rem; word-break: break-word; }
+.as-msg.bot { align-self: flex-start; background: var(--card2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.as-msg.me { align-self: flex-end; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-bottom-right-radius: 4px; }
+.as-msg ul { margin: 6px 0 0; padding-left: 18px; }
+.as-msg li { margin: 2px 0; }
+.as-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.as-link { border: 1px solid var(--border); background: transparent; color: var(--accent); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: .82rem; cursor: pointer; }
+.as-link:hover { background: rgba(var(--accent-rgb), .12); }
+.as-done { color: var(--muted); font-size: .82rem; padding: 4px 6px; }
+.as-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.as-chip { border: 1px solid var(--border); background: var(--card2); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .82rem; cursor: pointer; }
+.as-chip:hover { border-color: var(--accent); }
+.as-form { display: flex; gap: 10px; }
+.as-form input { flex: 1; min-width: 0; }
+
 .goal-sub { margin: 24px 0 0; color: var(--muted); font-size: .95rem; }
 .goal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
 .goal.is-done { opacity: .85; border-color: rgba(34, 197, 94, .45); }
@@ -1073,6 +1090,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         <div class="brand"><div class="logo"><svg viewBox="110 100 292 292" width="26" height="26" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="150" r="40" fill="#fbbf24"/></svg></div><span class="brand-text">Nexora<small>Smart Workspace</small></span></div>
         <nav class="nav-scroll">
         <button class="nav-btn" data-view="dashboard"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span class="lb">Dashboard</span></button>
+        <button class="nav-btn mob-hide" data-view="assistant"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></span>Assistant</button>
         <div class="nav-group">Plan</div>
         <button class="nav-btn" data-view="tasks"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><span class="lb">Tasks</span></button>
         <button class="nav-btn mob-hide" data-view="goals"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/></svg></span><span class="lb">Goals</span></button>
@@ -1098,6 +1116,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
 
     <div class="more-sheet" id="moreSheet" hidden>
         <div class="more-grid">
+            <button data-view="assistant"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></span>Assistant</button>
             <button data-view="goals"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4 2.5 4H5"/></svg></span>Goals</button>
             <button data-view="reminders"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>Reminders</button>
             <button data-view="focus"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>Focus</button>
@@ -1266,6 +1285,17 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         </section>
 
         <!-- Reminders -->
+        <section class="view" id="view-assistant">
+            <div class="card as-card">
+                <div class="as-log" id="asLog" role="log" aria-live="polite"></div>
+                <div class="as-chips" id="asChips"></div>
+                <form id="asForm" class="as-form" autocomplete="off">
+                    <input id="asInput" maxlength="300" placeholder="Type a command or question…" aria-label="Message">
+                    <button class="btn primary" type="submit">Send</button>
+                </form>
+            </div>
+        </section>
+
         <section class="view" id="view-goals">
             <div class="card">
                 <form id="goalForm" class="rem-add">
@@ -2494,7 +2524,7 @@ let notes = cleanNotes(getNotes());
 
 /* ============ Navigation ============ */
 const TITLES = {
-    dashboard: "Dashboard", profile: "Smart Profile", tasks: "Tasks",
+    dashboard: "Dashboard", assistant: "Assistant", profile: "Smart Profile", tasks: "Tasks",
     notes: "Notes", reminders: "Reminders", goals: "Goals", journal: "Journal", bills: "Bills", calendar: "Calendar", habits: "Habit Tracker", expenses: "Expense Tracker", cv: "CV Builder", writer: "Message Writer", focus: "Focus Timer", settings: "Settings"
 };
 
@@ -2517,6 +2547,7 @@ function go(view) {
     if (view === "habits") renderHabits();
     if (view === "reminders") renderReminders();
     if (view === "goals") renderGoals();
+    if (view === "assistant") asOpen();
     if (view === "journal") renderJournal();
     if (view === "bills") renderBills();
     if (view === "calendar") renderCalendar();
@@ -3648,7 +3679,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.32";
+const APP_VERSION = "1.33";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -4414,7 +4445,7 @@ function renderWeek() {
 }
 
 /* ============ Global search (Ctrl+K) ============ */
-const VIEW_ICONS = { dashboard: "🏠", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", journal: "📔", bills: "🧾", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
+const VIEW_ICONS = { dashboard: "🏠", assistant: "💬", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", journal: "📔", bills: "🧾", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
 let searchSel = 0, searchList = [], searchReturn = null;
 
 function buildSearch(q) {
@@ -5271,11 +5302,11 @@ renderInsight(); checkBadges();
 /* ============ Keyboard shortcuts ============ */
 const SHORTCUTS = [
     ["N", "Quick add"], ["Ctrl + K  or  /", "Search"], ["?", "This help"], ["Esc", "Close a window"],
-    ["G then D", "Dashboard"], ["G then T", "Tasks"], ["G then O", "Goals"], ["G then J", "Journal"], ["G then B", "Bills"], ["G then R", "Reminders"], ["G then C", "Calendar"],
+    ["G then D", "Dashboard"], ["G then T", "Tasks"], ["G then A", "Assistant"], ["G then O", "Goals"], ["G then J", "Journal"], ["G then B", "Bills"], ["G then R", "Reminders"], ["G then C", "Calendar"],
     ["G then H", "Habits"], ["G then E", "Expenses"], ["G then N", "Notes"], ["G then F", "Focus"], ["G then S", "Settings"]
 ];
 $("#keysGrid").replaceChildren(...SHORTCUTS.map(([k, t]) => h("div", {}, h("span", { text: t }), h("kbd", { text: k }))));
-const GOTO = { d: "dashboard", t: "tasks", o: "goals", j: "journal", b: "bills", r: "reminders", c: "calendar", h: "habits", e: "expenses", n: "notes", f: "focus", s: "settings" };
+const GOTO = { a: "assistant", d: "dashboard", t: "tasks", o: "goals", j: "journal", b: "bills", r: "reminders", c: "calendar", h: "habits", e: "expenses", n: "notes", f: "focus", s: "settings" };
 let gPending = 0;
 const anyModalOpen = () => $$(".modal").some(m => !m.hidden);
 function openKeys() { $("#keysModal").hidden = false; $("#keysClose").focus(); }
@@ -5488,6 +5519,302 @@ $("#langBtn").addEventListener("click", e => {
 document.addEventListener("click", e => { if (!e.target.closest(".lang-wrap")) { $("#langMenu").hidden = true; $("#langBtn").setAttribute("aria-expanded", "false"); } });
 applyLangShell();
 if (LANG !== "en") { trTree(document.body); watchLang(); }
+
+/* ============ Nexora Assistant (works offline) ============ */
+const AS_VIEWS = { dashboard: "dashboard", home: "dashboard", tasks: "tasks", task: "tasks", todo: "tasks", notes: "notes", note: "notes", reminders: "reminders", reminder: "reminders", goals: "goals", goal: "goals", journal: "journal", diary: "journal", bills: "bills", bill: "bills", calendar: "calendar", habits: "habits", habit: "habits", expenses: "expenses", expense: "expenses", spending: "expenses", cv: "cv", resume: "cv", writer: "writer", messages: "writer", focus: "focus", timer: "focus", settings: "settings", profile: "profile" };
+const AS_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const AS_MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const AS_CATS = [
+    ["Food", /\b(food|lunch|dinner|breakfast|snacks?|tea|chai|coffee|pizza|burger|biryani|groceries|grocery|restaurant|juice|meal|khana)\b/],
+    ["Transport", /\b(bus|taxi|uber|careem|fuel|petrol|rickshaw|ride|metro|train|fare|bike|transport)\b/],
+    ["Bills", /\b(bills?|electricity|gas|internet|wifi|rent|phone|recharge|load|netflix|subscription|water)\b/],
+    ["Shopping", /\b(shopping|clothes|shoes|dress|bag|shirt|bought|makeup)\b/],
+    ["Education", /\b(books?|fees?|course|tuition|stationery|pen|exam|class|university|college|school)\b/],
+    ["Health", /\b(medicine|doctor|hospital|pharmacy|medical|dentist|gym)\b/],
+    ["Fun", /\b(movie|cinema|games?|party|trip|outing|concert)\b/]
+];
+const AS_TRIM = s => s.replace(/^[\s:,\-–.]+|[\s:,\-–.]+$/g, "").replace(/\s{2,}/g, " ");
+let asBusy = false;
+
+function asPullDate(s) {
+    const now = new Date(), base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const at = n => { const d = new Date(base); d.setDate(d.getDate() + n); return dayKey(d); };
+    const mk = (day, mon) => {
+        const mi = AS_MON.indexOf(mon.slice(0, 3).toLowerCase());
+        if (mi < 0 || day < 1 || day > 31) return "";
+        let d = new Date(base.getFullYear(), mi, day);
+        if (d.getMonth() !== mi) return "";
+        if (d < base) d = new Date(base.getFullYear() + 1, mi, day);
+        return d.getMonth() === mi ? dayKey(d) : "";
+    };
+    const P = "(?:by\\s+|for\\s+|on\\s+|due\\s+)?";
+    const MS = "(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*";
+    const rules = [
+        [new RegExp("\\b" + P + "(\\d{4}-\\d{2}-\\d{2})\\b", "i"), m => /^\d{4}-\d{2}-\d{2}$/.test(m[1]) && !isNaN(new Date(m[1] + "T00:00:00")) ? m[1] : ""],
+        [new RegExp("\\b" + P + "(?:day after tomorrow|parson)\\b", "i"), () => at(2)],
+        [new RegExp("\\b" + P + "(?:tomorrow|tmrw|kal)\\b", "i"), () => at(1)],
+        [new RegExp("\\b" + P + "(?:today|aaj|tonight)\\b", "i"), () => at(0)],
+        [new RegExp("\\b" + P + "next week\\b", "i"), () => at(7)],
+        [/\bin\s+(\d{1,3})\s+days?\b/i, m => at(+m[1])],
+        [new RegExp("\\b" + P + "(?:next\\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|tues|thurs|thur|sun|mon|tue|wed|thu|fri)\\b", "i"), m => { const t = AS_DAYS.findIndex(d => d.startsWith(m[1].toLowerCase().slice(0, 3))); let diff = (t - base.getDay() + 7) % 7; if (!diff) diff = 7; return at(diff); }],
+        [new RegExp("\\b" + P + "(\\d{1,2})(?:st|nd|rd|th)?\\s+" + MS + "\\b", "i"), m => mk(+m[1], m[2])],
+        [new RegExp("\\b" + P + MS + "\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b", "i"), m => mk(+m[2], m[1])]
+    ];
+    for (const [re, fn] of rules) {
+        const m = s.match(re);
+        if (m) { const d = fn(m); if (d) return { date: d, text: AS_TRIM(s.replace(re, " ")) }; }
+    }
+    return { date: "", text: AS_TRIM(s) };
+}
+function asPullTime(s) {
+    let m, h, mi;
+    if ((m = s.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i))) {
+        h = +m[1] % 12; mi = +(m[2] || 0); if (/pm/i.test(m[3])) h += 12;
+    } else if ((m = s.match(/\b(?:at\s+)?(\d{1,2}):(\d{2})\b/))) {
+        h = +m[1]; mi = +m[2];
+    } else if ((m = s.match(/\bat\s+(\d{1,2})\b/i))) {
+        h = +m[1]; mi = 0; if (h < 7) h += 12;
+    } else return { time: "", text: s };
+    if (h > 23 || mi > 59) return { time: "", text: s };
+    return { time: String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0"), text: AS_TRIM(s.replace(m[0], " ")) };
+}
+function asPullPri(s) {
+    let pr = "medium", re = /\b(?:high|urgent|important)(?:\s+priority)?\b/i;
+    if (re.test(s)) pr = "high";
+    else { re = /\blow(?:\s+priority)?\b/i; if (re.test(s)) pr = "low"; else re = null; }
+    return { pr, text: re ? AS_TRIM(s.replace(re, " ")) : s };
+}
+const asNum = x => { x = String(x).replace(/,/g, ""); const k = /k$/i.test(x); const n = parseFloat(x); return k ? n * 1000 : n; };
+const asWhen = d => d === todayStr() ? "today" : (d === dayKey(new Date(Date.now() + 864e5)) ? "tomorrow" : fmtDate(d));
+
+function asReply(raw) {
+    const q0 = raw.trim().replace(/\s+/g, " ");
+    const q = q0.toLowerCase();
+    let m;
+    const say = (text, extra) => Object.assign({ text }, extra || {});
+
+    if (/^(help|\?|commands|what can you do.*|how do (i|you) use.*)$/.test(q)) {
+        return say("I work offline and use your own Nexora data. You can say things like:", { list: [
+            "Add task tomorrow: finish assignment (high priority)",
+            "Remind me to call mom tomorrow at 5pm",
+            "Spent 500 on lunch",
+            "Note: ideas for my project",
+            "Add habit: Read 10 pages",
+            "Add goal: Learn IELTS by 30 dec",
+            "Done assignment (marks a task finished)",
+            "How much did I spend this week?",
+            "What is pending today? / Show my bills / My goals",
+            "Open expenses"
+        ] });
+    }
+    if (/^(hi|hello|hey|salam|assalam.*|aoa|hola)\b/.test(q)) return say("Hello! 👋 Tell me what to add, or ask about your tasks, spending, bills and habits. Say \"help\" for examples.");
+    if (/^(thanks|thank you|shukriya|thx)\b/.test(q)) return say("You are welcome! 💜");
+
+    if ((m = q.match(/^(?:please\s+)?(?:open|go to|goto|take me to|switch to)\s+(?:the\s+|my\s+)?([a-z\- ]+?)(?:\s+(?:page|view|tab|section))?$/)) && AS_VIEWS[m[1].trim()]) {
+        const v = AS_VIEWS[m[1].trim()];
+        go(v);
+        return say("Opening " + TITLES[v] + " ✔");
+    }
+
+    // ---- DONE ----
+    if ((m = q0.match(/^(?:mark\s+)?(?:done|finish|finished|complete|completed)\s+(?:task\s+)?(.+)$/i))) {
+        const w = m[1].trim().toLowerCase().replace(/^(my|the)\s+/, "");
+        const pend = tasks.filter(t => !t.done);
+        const hit = pend.filter(t => t.text.toLowerCase().includes(w) || w.includes(t.text.toLowerCase())).sort((a, b) => a.text.length - b.text.length)[0];
+        if (!hit) return say("I could not find a pending task like \"" + w + "\". Try \"show my tasks\".");
+        completeTask(hit, true); renderCalendar(); renderDashboard();
+        return say("✅ Marked as done: \"" + hit.text + "\"", { undo: () => { completeTask(hit, false); renderCalendar(); renderDashboard(); } });
+    }
+
+    // ---- REMINDER ----
+    if ((m = q0.match(/^(?:please\s+)?(?:remind me|set (?:a )?reminder|reminder)\s*(?:to|about)?\s*[:\-]?\s*(.*)$/i))) {
+        let rest = m[1];
+        const t = asPullTime(rest); rest = t.text;
+        const d = asPullDate(rest); rest = d.text;
+        rest = AS_TRIM(rest.replace(/^(?:to|about)\s+/i, ""));
+        if (!rest) return say("What should I remind you about? Example: \"Remind me to call mom tomorrow at 5pm\".");
+        if (!t.time && !d.date) return say("When should I remind you? Example: \"Remind me to " + rest + " tomorrow at 5pm\".");
+        const time = t.time || "09:00";
+        let date = d.date;
+        if (!date) { date = todayStr(); if (new Date(date + "T" + time).getTime() <= Date.now()) date = dayKey(new Date(Date.now() + 864e5)); }
+        const at = date + "T" + time;
+        if (new Date(at).getTime() <= Date.now()) return say("That time has already passed. Pick a time in the future.");
+        if (reminders.length >= 200) return say("You have too many reminders. Remove some first.");
+        const r = { id: uid(), text: rest.slice(0, 100), at, fired: false };
+        reminders.push(r); saveReminders(); renderReminders(); renderDashboard();
+        return say("⏰ Reminder set: \"" + r.text + "\" · " + asWhen(date) + " at " + time, { undo: () => { reminders = reminders.filter(x => x.id !== r.id); saveReminders(); renderReminders(); renderDashboard(); } });
+    }
+
+    // ---- EXPENSE / INCOME ----
+    if ((m = q0.match(/^(?:i\s+)?(?:spent|paid|spend)\s+(?:rs\.?|pkr|\$)?\s*([\d.,]+k?)\s*(?:rs|pkr|rupees)?\s*(?:on|for|at|in)?\s*(.*)$/i)) ||
+        (m = q0.match(/^(?:add\s+)?expense\s*[:\-]?\s*(?:rs\.?|pkr|\$)?\s*([\d.,]+k?)\s*(?:rs|pkr)?\s*(?:on|for)?\s*(.*)$/i))) {
+        const amt = asNum(m[1]);
+        if (!Number.isFinite(amt) || amt <= 0 || amt >= 1e10) return say("Tell me a valid amount. Example: \"Spent 500 on lunch\".");
+        const note = AS_TRIM(m[2]).slice(0, 80);
+        const cat = (AS_CATS.find(c => c[1].test(note.toLowerCase())) || ["Other"])[0];
+        const e = { id: uid(), type: "expense", amount: Math.round(amt * 100) / 100, cat, date: todayStr(), note };
+        expenses.push(e); saveExpenses(); renderExpenses(); renderDashboard();
+        return say("💸 Added expense " + money(e.amount) + " · " + cat + (note ? " · " + note : ""), { undo: () => { expenses = expenses.filter(x => x.id !== e.id); saveExpenses(); renderExpenses(); renderDashboard(); } });
+    }
+    if ((m = q0.match(/^(?:i\s+)?(?:got|received|earned)\s+(?:rs\.?|pkr|\$)?\s*([\d.,]+k?)\s*(?:rs|pkr)?\s*(?:from|for|as)?\s*(.*)$/i))) {
+        const amt = asNum(m[1]);
+        if (!Number.isFinite(amt) || amt <= 0 || amt >= 1e10) return say("Tell me a valid amount. Example: \"Got 2000 from pocket money\".");
+        const note = AS_TRIM(m[2]).slice(0, 80);
+        const e = { id: uid(), type: "income", amount: Math.round(amt * 100) / 100, cat: /pocket/i.test(note) ? "Pocket money" : /salary/i.test(note) ? "Salary" : /gift/i.test(note) ? "Gift" : "Other", date: todayStr(), note };
+        expenses.push(e); saveExpenses(); renderExpenses(); renderDashboard();
+        return say("💰 Added income " + money(e.amount) + " · " + e.cat, { undo: () => { expenses = expenses.filter(x => x.id !== e.id); saveExpenses(); renderExpenses(); renderDashboard(); } });
+    }
+
+    // ---- NOTE ----
+    if ((m = q0.match(/^(?:add\s+|new\s+|save\s+|create\s+|write\s+)?(?:a\s+)?note\s*[:\-]\s*(.+)$/i)) || (m = q0.match(/^(?:add|new|save|create|write)\s+(?:a\s+)?note\s+(.+)$/i))) {
+        const text = m[1].trim();
+        if (notes.length >= 500) return say("You have too many notes. Delete some first.");
+        const n = { id: uid(), title: text.slice(0, 60), body: text.length > 60 ? text.slice(0, 4000) : "", date: Date.now(), pinned: false, color: "", tags: [] };
+        notes.unshift(n); saveNotes(); renderNotes();
+        return say("📝 Note saved: \"" + n.title + "\"", { undo: () => { notes = notes.filter(x => x.id !== n.id); saveNotes(); renderNotes(); } });
+    }
+
+    // ---- HABIT ----
+    if ((m = q0.match(/^(?:add|new|create|start)\s+(?:a\s+)?(?:new\s+)?habit\s*[:\-]?\s*(.+)$/i))) {
+        const name = AS_TRIM(m[1]).slice(0, 40);
+        if (habits.length >= 50) return say("You can track up to 50 habits.");
+        const hb = { id: uid(), name, icon: "⭐", time: "", days: [] };
+        habits.push(hb); saveHabits(); renderHabits(); renderDashboard();
+        return say("⭐ New habit: \"" + name + "\". Tick it each day in Habits.", { undo: () => { habits = habits.filter(x => x.id !== hb.id); saveHabits(); renderHabits(); renderDashboard(); } });
+    }
+
+    // ---- GOAL ----
+    if ((m = q0.match(/^(?:add|new|create|set)\s+(?:a\s+)?(?:new\s+)?goal\s*[:\-]?\s*(.+)$/i))) {
+        const d = asPullDate(m[1]);
+        const title = d.text.slice(0, 100);
+        if (!title) return say("What is the goal? Example: \"Add goal: Learn IELTS by 30 dec\".");
+        if (goals.length >= 100) return say("You have too many goals. Delete some first.");
+        const g = { id: uid(), title, due: d.date, steps: [], done: false, doneAt: "" };
+        goals.push(g); saveGoals(); renderGoals(); renderDashboard();
+        return say("🚩 Goal added: \"" + title + "\"" + (d.date ? " · " + fmtDate(d.date) : ""), { undo: () => { goals = goals.filter(x => x.id !== g.id); saveGoals(); renderGoals(); renderDashboard(); } });
+    }
+
+    // ---- TASK ----
+    if ((m = q0.match(/^(?:please\s+)?(?:add|new|create|make)\s+(?:a\s+|an\s+|the\s+)?(?:new\s+)?(?:task|todo|to-do)\b[\s:,\-]*(.*)$/i)) || (m = q0.match(/^(?:task|todo|to-do)\s*[:\-]\s*(.+)$/i))) {
+        let rest = m[1];
+        const p = asPullPri(rest); rest = p.text;
+        const d = asPullDate(rest); rest = d.text;
+        if (!rest) return say("What is the task? Example: \"Add task tomorrow: finish assignment\".");
+        if (tasks.length >= 1000) return say("You have too many tasks. Clear some first.");
+        const t = { id: uid(), text: rest.slice(0, 200), done: false, priority: p.pr, due: d.date, repeat: "", spawned: false };
+        tasks.push(t); saveTasks(); renderTasks(); renderCalendar(); renderDashboard();
+        return say("✅ Task added: \"" + t.text + "\"" + (t.due ? " · due " + asWhen(t.due) : "") + (p.pr !== "medium" ? " · " + p.pr + " priority" : ""), { undo: () => { tasks = tasks.filter(x => x.id !== t.id); saveTasks(); renderTasks(); renderCalendar(); renderDashboard(); } });
+    }
+
+    // ---- QUESTIONS ----
+    const today = todayStr();
+    if (/\b(spen[dt]|spending|expenses?|kharch)\b/.test(q) && /\b(how|total|much|what|show|my|kitna)\b|^(spending|expenses?)\b/.test(q)) {
+        const now = new Date(), y = now.getFullYear(), mo = now.getMonth();
+        let from, to, label;
+        if (/\btoday\b|\baaj\b/.test(q)) { from = to = today; label = "today"; }
+        else if (/\blast month\b/.test(q)) { from = dayKey(new Date(y, mo - 1, 1)); to = dayKey(new Date(y, mo, 0)); label = "last month"; }
+        else if (/\bweek\b|\bhafte\b/.test(q)) { const back = (now.getDay() + 6) % 7; from = dayKey(new Date(y, mo, now.getDate() - back)); to = today; label = "this week"; }
+        else if (/\byear\b/.test(q)) { from = y + "-01-01"; to = today; label = "this year"; }
+        else { from = dayKey(new Date(y, mo, 1)); to = today; label = "this month"; }
+        const list = expenses.filter(e => e.type === "expense" && e.date >= from && e.date <= to);
+        const total = list.reduce((s, e) => s + e.amount, 0);
+        if (!list.length) return say("No spending recorded " + label + ". 🎉");
+        const by = {}; list.forEach(e => { by[e.cat] = (by[e.cat] || 0) + e.amount; });
+        const top = Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([c, v]) => c + ": " + money(v));
+        const lines = top.slice();
+        if (label === "this month" && budget > 0) lines.push(budget - total >= 0 ? "Budget left: " + money(budget - total) : "Over budget by " + money(total - budget));
+        return say("💸 You spent " + money(total) + " " + label + " (" + list.length + (list.length === 1 ? " entry" : " entries") + ").", { list: lines });
+    }
+    if (/\b(overdue|late)\b/.test(q) && /\btasks?\b|\bwhat\b|\bshow\b/.test(q)) {
+        const l = tasks.filter(t => !t.done && t.due && t.due < today);
+        if (!l.length) return say("Nothing is overdue. 🎉");
+        return say(l.length + " overdue:", { list: l.slice(0, 8).map(t => t.text + " (" + fmtDate(t.due) + ")") });
+    }
+    if (/\b(tasks?|todo|to-do|pending|due|kaam)\b/.test(q) && /\b(what|show|list|my|any|pending|due|have|kya)\b/.test(q)) {
+        const todayOnly = /\btoday\b|\baaj\b/.test(q);
+        let l = tasks.filter(t => !t.done);
+        if (todayOnly) l = l.filter(t => t.due && t.due <= today);
+        l.sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || RANK[a.priority] - RANK[b.priority]);
+        if (!l.length) return say(todayOnly ? "Nothing due today. 🎉" : "No pending tasks. 🎉");
+        return say((todayOnly ? "Due today or earlier: " : "Pending tasks: ") + l.length, { list: l.slice(0, 8).map(t => t.text + (t.due ? " (" + asWhen(t.due) + ")" : "")), view: "tasks" });
+    }
+    if (/\b(bills?|subscriptions?)\b/.test(q)) {
+        if (!bills.length) return say("No bills yet. Add them in Bills.", { view: "bills" });
+        const l = bills.slice().sort((a, b) => a.next.localeCompare(b.next)).slice(0, 5);
+        return say("🧾 Next bills:", { list: l.map(b => b.name + " (" + money(b.amount) + ") · " + billDueText(b)), view: "bills" });
+    }
+    if (/\bhabits?\b/.test(q)) {
+        if (!habits.length) return say("No habits yet. Say \"Add habit: Read 10 pages\".");
+        const left = habits.filter(hb => !(hb.days || []).includes(today));
+        if (!left.length) return say("✨ All " + habits.length + " habits are done today. Great job!");
+        return say("Habits done today: " + (habits.length - left.length) + " of " + habits.length + ". Still to do:", { list: left.map(hb => hb.icon + " " + hb.name), view: "habits" });
+    }
+    if (/\bgoals?\b/.test(q)) {
+        const l = goals.filter(g => !g.done);
+        if (!l.length) return say("No active goals. Say \"Add goal: Learn IELTS by 30 dec\".");
+        return say("🚩 Your goals:", { list: l.slice(0, 8).map(g => g.title + " · " + goalPct(g) + "%"), view: "goals" });
+    }
+    if (/\breminders?\b/.test(q)) {
+        const l = reminders.filter(r => !r.fired).sort((a, b) => a.at.localeCompare(b.at));
+        if (!l.length) return say("No upcoming reminders.");
+        return say("⏰ Upcoming reminders:", { list: l.slice(0, 6).map(r => r.text + " · " + fmtDate(r.at.slice(0, 10)) + " " + r.at.slice(11)), view: "reminders" });
+    }
+    if (/\b(summary|overview|how am i doing|my day|status)\b/.test(q)) {
+        const pend = tasks.filter(t => !t.done).length, due = tasks.filter(t => !t.done && t.due && t.due <= today).length;
+        const hd = habits.filter(hb => (hb.days || []).includes(today)).length;
+        const sp = expenses.filter(e => e.type === "expense" && e.date.slice(0, 7) === today.slice(0, 7)).reduce((s, e) => s + e.amount, 0);
+        return say("📊 Your day at a glance:", { list: [pend + " pending tasks (" + due + " due today or earlier)", "Habits: " + hd + " of " + habits.length + " done", "Spent this month: " + money(sp), reminders.filter(r => !r.fired).length + " upcoming reminders"] });
+    }
+    if (/\b(what|which)\b.*\b(date|day|time)\b/.test(q)) return say("It is " + new Date().toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) + ".");
+
+    return say("I did not understand that yet. 🤔 Try one of these, or say \"help\".", { list: ["Add task tomorrow: finish assignment", "Spent 500 on lunch", "How much did I spend this week?", "What is pending today?"] });
+}
+
+function asAdd(role, res) {
+    const log = $("#asLog");
+    const box = h("div", { class: "as-msg " + role });
+    box.append(h("div", { class: "as-text", text: res.text }));
+    if (res.list) box.append(h("ul", {}, ...res.list.map(x => h("li", { text: x }))));
+    if (res.view || res.undo) {
+        const row = h("div", { class: "as-actions" });
+        if (res.view) row.append(h("button", { type: "button", class: "as-link", onclick: () => go(res.view) }, "Open " + TITLES[res.view]));
+        if (res.undo) {
+            const u = h("button", { type: "button", class: "as-link" }, "Undo ↩");
+            u.addEventListener("click", () => { res.undo(); u.replaceWith(h("span", { class: "as-done", text: "Undone ↩" })); }, { once: true });
+            row.append(u);
+        }
+        box.append(row);
+    }
+    log.append(box);
+    while (log.children.length > 80) log.firstChild.remove();
+    log.scrollTop = log.scrollHeight;
+    return box;
+}
+function asSend(text) {
+    text = String(text || "").trim().slice(0, 300);
+    if (!text || asBusy) return;
+    asBusy = true;
+    asAdd("me", { text });
+    $("#asInput").value = "";
+    const dots = asAdd("bot", { text: "…" });
+    setTimeout(() => {
+        let res;
+        try { res = asReply(text); } catch (e) { console.error(e); res = { text: "Something went wrong. Please try again." }; }
+        dots.remove();
+        asAdd("bot", res);
+        asBusy = false;
+    }, 350);
+}
+function asOpen() {
+    const log = $("#asLog");
+    if (!log.children.length) {
+        const nm = ((store.get("nexoraProfile", {}) || {}).name || "").trim().split(" ")[0];
+        asAdd("bot", { text: (nm ? "Hi " + nm + "! 👋 " : "Hi! 👋 ") + "I am Nexora Assistant. I work offline and help with your tasks, reminders, spending, notes, habits and goals. Tap an example or type your own." });
+    }
+    setTimeout(() => { try { $("#asInput").focus({ preventScroll: true }); } catch {} }, 60);
+}
+$("#asForm").addEventListener("submit", e => { e.preventDefault(); asSend($("#asInput").value); });
+$("#asChips").replaceChildren(...["Add task tomorrow: finish assignment", "Remind me to call mom tomorrow at 5pm", "Spent 500 on lunch", "How much did I spend this week?", "What is pending today?", "Show my bills", "help"].map(t => h("button", { type: "button", class: "as-chip", text: t, onclick: () => asSend(t) })));
 </script>
 <div id="printReport" aria-hidden="true"></div>
 </body>
