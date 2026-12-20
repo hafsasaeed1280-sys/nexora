@@ -728,6 +728,13 @@ html[dir="rtl"] .demo-bar { left: auto; right: 270px; }
 .as-chip:hover { border-color: var(--accent); }
 .as-form { display: flex; gap: 10px; }
 .as-form input { flex: 1; min-width: 0; }
+.about-hero { text-align: center; }
+.about-hero .logo-big { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 20px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(var(--accent-rgb), .4); }
+.about-hero .logo-big svg { width: 44px; height: 44px; }
+.about-ver { color: var(--muted); font-size: .85rem; }
+.about-list { margin: 8px 0 0; padding-left: 4px; list-style: none; display: grid; gap: 10px; }
+#fbText { width: 100%; resize: vertical; }
+
 
 .goal-sub { margin: 24px 0 0; color: var(--muted); font-size: .95rem; }
 .goal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
@@ -1110,7 +1117,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         </nav>
         <button class="nav-btn mob-hide" data-view="settings"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></span><span class="lb">Settings</span></button>
         <button class="nav-btn more-btn" id="moreBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></span><span class="lb">More</span></button>
-        <div class="side-foot">© 2026 Nexora<br>Made with ❤️<br><span id="appVer" class="ver"></span></div>
+        <div class="side-foot">© 2026 Nexora<br>Made with ❤️<br><span id="appVer" class="ver"></span><br><button class="as-link" type="button" data-view="about" style="margin-top:6px">About &amp; Privacy</button></div>
     </aside>
 
 
@@ -1715,7 +1722,44 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         </section>
 
         <!-- Settings -->
+        <section class="view" id="view-about">
+            <div class="card about-hero">
+                <div class="logo-big"><svg viewBox="110 100 292 292" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <h2>Nexora</h2>
+                <p>Your smart digital workspace for tasks, notes, habits, money, goals and more.</p>
+                <p class="about-ver" id="aboutVer"></p>
+                <p>Built with ❤️ by Hafsa</p>
+            </div>
+            <div class="card">
+                <h2>Your privacy</h2>
+                <ul class="about-list">
+                    <li>🔒 Your data stays on your own device. Nexora has no ads and no tracking.</li>
+                    <li>☁️ If you sign in with Google, your data is also saved to your private account so it syncs between your devices. Only you can read it.</li>
+                    <li>💾 You can download a full backup, or delete all your data, any time in Settings.</li>
+                    <li>🔑 Please do not store passwords, bank PINs or ID card numbers in Notes.</li>
+                    <li>🎬 Sample mode shows example data and never changes your real data.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h2>Send feedback</h2>
+                <p>Found a bug or have an idea to make Nexora better? Tell me. It really helps.</p>
+                <form id="fbForm">
+                    <label for="fbText">Your message</label>
+                    <textarea id="fbText" rows="4" maxlength="1000" placeholder="What would you like to improve?"></textarea>
+                    <div class="row">
+                        <button class="btn primary" type="submit">Send feedback</button>
+                        <button class="btn ghost" type="button" id="fbCopy">Copy message</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
         <section class="view" id="view-settings">
+            <div class="card">
+                <h2>About &amp; Privacy</h2>
+                <p>Version, privacy notes and a way to send feedback.</p>
+                <div class="row" style="margin-top:0"><button class="btn" type="button" data-view="about">Open About &amp; Privacy</button></div>
+            </div>
             <div class="card" id="installCard">
                 <h2>Install Nexora</h2>
                 <p id="installText">Install Nexora as an app on this device. It opens in its own window and works offline.</p>
@@ -2524,7 +2568,7 @@ let notes = cleanNotes(getNotes());
 
 /* ============ Navigation ============ */
 const TITLES = {
-    dashboard: "Dashboard", assistant: "Assistant", profile: "Smart Profile", tasks: "Tasks",
+    dashboard: "Dashboard", about: "About & Privacy", assistant: "Assistant", profile: "Smart Profile", tasks: "Tasks",
     notes: "Notes", reminders: "Reminders", goals: "Goals", journal: "Journal", bills: "Bills", calendar: "Calendar", habits: "Habit Tracker", expenses: "Expense Tracker", cv: "CV Builder", writer: "Message Writer", focus: "Focus Timer", settings: "Settings"
 };
 
@@ -3679,7 +3723,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.33";
+const APP_VERSION = "1.34";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -4445,7 +4489,7 @@ function renderWeek() {
 }
 
 /* ============ Global search (Ctrl+K) ============ */
-const VIEW_ICONS = { dashboard: "🏠", assistant: "💬", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", journal: "📔", bills: "🧾", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
+const VIEW_ICONS = { dashboard: "🏠", about: "ℹ️", assistant: "💬", profile: "👤", tasks: "✅", reminders: "⏰", goals: "🚩", journal: "📔", bills: "🧾", calendar: "📅", habits: "🔥", expenses: "💰", notes: "📝", cv: "📄", writer: "✉️", focus: "⏱️", settings: "⚙️" };
 let searchSel = 0, searchList = [], searchReturn = null;
 
 function buildSearch(q) {
@@ -5815,6 +5859,30 @@ function asOpen() {
 }
 $("#asForm").addEventListener("submit", e => { e.preventDefault(); asSend($("#asInput").value); });
 $("#asChips").replaceChildren(...["Add task tomorrow: finish assignment", "Remind me to call mom tomorrow at 5pm", "Spent 500 on lunch", "How much did I spend this week?", "What is pending today?", "Show my bills", "help"].map(t => h("button", { type: "button", class: "as-chip", text: t, onclick: () => asSend(t) })));
+
+/* ============ About, privacy and feedback ============ */
+const FEEDBACK_EMAIL = "";
+$$("[data-view=about]").forEach(b => b.addEventListener("click", () => go("about")));
+$("#aboutVer").textContent = "Version " + APP_VERSION;
+function fbMessage() {
+    const t = $("#fbText").value.trim();
+    return t ? t + "\n\n— Nexora " + APP_VERSION : "";
+}
+$("#fbForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const msg = fbMessage();
+    if (!msg) { toast("Write your feedback first"); return; }
+    if (FEEDBACK_EMAIL) {
+        location.href = "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent("Nexora feedback") + "&body=" + encodeURIComponent(msg);
+    } else {
+        window.open("https://github.com/hafsasaeed1280-sys/nexora/issues/new?title=" + encodeURIComponent("Feedback") + "&body=" + encodeURIComponent(msg), "_blank", "noopener");
+    }
+});
+$("#fbCopy").addEventListener("click", async () => {
+    const msg = fbMessage();
+    if (!msg) { toast("Write your feedback first"); return; }
+    try { await navigator.clipboard.writeText(msg); toast("Copied 📋"); } catch { toast("Could not copy"); }
+});
 </script>
 <div id="printReport" aria-hidden="true"></div>
 </body>
