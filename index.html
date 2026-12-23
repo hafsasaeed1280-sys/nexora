@@ -3723,7 +3723,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.34";
+const APP_VERSION = "1.35";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -5861,7 +5861,7 @@ $("#asForm").addEventListener("submit", e => { e.preventDefault(); asSend($("#as
 $("#asChips").replaceChildren(...["Add task tomorrow: finish assignment", "Remind me to call mom tomorrow at 5pm", "Spent 500 on lunch", "How much did I spend this week?", "What is pending today?", "Show my bills", "help"].map(t => h("button", { type: "button", class: "as-chip", text: t, onclick: () => asSend(t) })));
 
 /* ============ About, privacy and feedback ============ */
-const FEEDBACK_EMAIL = "";
+const FEEDBACK_EMAIL = "hafsasaeed1280@gmail.com";
 $$("[data-view=about]").forEach(b => b.addEventListener("click", () => go("about")));
 $("#aboutVer").textContent = "Version " + APP_VERSION;
 function fbMessage() {
