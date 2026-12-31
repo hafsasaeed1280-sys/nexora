@@ -726,6 +726,10 @@ html[dir="rtl"] .demo-bar { left: auto; right: 270px; }
 .as-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .as-chip { border: 1px solid var(--border); background: var(--card2); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .82rem; cursor: pointer; }
 .as-chip:hover { border-color: var(--accent); }
+.as-text { white-space: pre-wrap }
+.as-ai { display:flex; gap:8px; align-items:flex-start; font-size:.85rem; margin:6px 0 10px; cursor:pointer }
+.as-ai input { margin-top:3px }
+.as-ai small { color: var(--muted, #888) }
 .as-form { display: flex; gap: 10px; }
 .as-form input { flex: 1; min-width: 0; }
 
@@ -1348,6 +1352,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
             <div class="card as-card">
                 <div class="as-log" id="asLog" role="log" aria-live="polite"></div>
                 <div class="as-chips" id="asChips"></div>
+                <label class="as-ai" id="asAiRow"><input type="checkbox" id="asAiToggle"> <span>✨ Ask Gemini AI for everything else <small>(only your typed message is sent to Google, never your Nexora data)</small></span></label>
                 <form id="asForm" class="as-form" autocomplete="off">
                     <input id="asInput" maxlength="300" placeholder="Type a command or question…" aria-label="Message">
                     <button class="btn primary" type="submit">Send</button>
@@ -1788,6 +1793,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
                     <li>🔒 Your data stays on your own device. Nexora has no ads and no tracking.</li>
                     <li>☁️ If you sign in with Google, your data is also saved to your private account so it syncs between your devices. Only you can read it.</li>
                     <li>💾 You can download a full backup, or delete all your data, any time in Settings.</li>
+                    <li>✨ The Assistant can use Gemini AI (by Google) for general questions. Only the message you type there is sent, never your tasks, notes or other data. You can switch it off in the Assistant.</li>
                     <li>🔑 Please do not store passwords, bank PINs or ID card numbers in Notes.</li>
                     <li>🎬 Sample mode shows example data and never changes your real data.</li>
                 </ul>
@@ -3790,7 +3796,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.36";
+const APP_VERSION = "1.37";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -5879,7 +5885,7 @@ function asReply(raw) {
     }
     if (/\b(what|which)\b.*\b(date|day|time)\b/.test(q)) return say("It is " + new Date().toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }) + ".");
 
-    return say("I did not understand that yet. 🤔 Try one of these, or say \"help\".", { list: ["Add task tomorrow: finish assignment", "Spent 500 on lunch", "How much did I spend this week?", "What is pending today?"] });
+    return say("I did not understand that yet. 🤔 Try one of these, or say \"help\".", { unknown: true, list: ["Add task tomorrow: finish assignment", "Spent 500 on lunch", "How much did I spend this week?", "What is pending today?"] });
 }
 
 function asAdd(role, res) {
@@ -5902,6 +5908,46 @@ function asAdd(role, res) {
     log.scrollTop = log.scrollHeight;
     return box;
 }
+/* ---- Gemini AI (Firebase AI Logic) ---- */
+const AI_MODEL = "gemini-3.5-flash-lite";
+const AI_SDK_VER = "12.4.0";
+const AI_APPCHECK_KEY = "6Ld0k1MuAAAAANr3w-Ef0_FtSMEHoK9eIKaIRXTN";
+const AI_SYSTEM = "You are Nexora Assistant, a friendly helper inside the Nexora personal workspace app (tasks, notes, reminders, expenses, habits, goals, bills, journal). Answer briefly (max about 120 words) in plain text without markdown headings, in the same language the user writes in. You cannot see or change the user's Nexora data; for adding tasks, reminders or expenses tell them to type commands like 'Add task tomorrow: finish assignment' or 'Spent 500 on lunch'.";
+let aiChat = null, aiLoading = null, aiTurns = 0;
+const aiOn = () => store.get("nexoraAI", true) !== false;
+function aiInit() {
+    if (aiChat) return Promise.resolve(aiChat);
+    if (aiLoading) return aiLoading;
+    aiLoading = (async () => {
+        const base = "https://www.gstatic.com/firebasejs/" + AI_SDK_VER + "/";
+        const [app, ac, ai] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-app-check.js"), import(base + "firebase-ai.js")]);
+        let a;
+        try { a = app.getApp("nexora-ai"); } catch { a = app.initializeApp(FIREBASE_CONFIG, "nexora-ai"); }
+        ac.initializeAppCheck(a, { provider: new ac.ReCaptchaEnterpriseProvider(AI_APPCHECK_KEY), isTokenAutoRefreshEnabled: true });
+        const model = ai.getGenerativeModel(ai.getAI(a, { backend: new ai.GoogleAIBackend() }), { model: AI_MODEL, systemInstruction: AI_SYSTEM });
+        aiChat = model.startChat({ generationConfig: { maxOutputTokens: 400 } });
+        return aiChat;
+    })();
+    aiLoading.catch(() => { aiLoading = null; });
+    return aiLoading;
+}
+async function aiAsk(text) {
+    if (aiTurns >= 40) { aiChat = null; aiLoading = null; aiTurns = 0; }
+    const chat = await aiInit();
+    const r = await Promise.race([chat.sendMessage(text), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 25000))]);
+    aiTurns++;
+    const out = String(r.response.text() || "").trim();
+    if (!out) throw new Error("empty");
+    return out.slice(0, 1500);
+}
+function aiErrText(e) {
+    const m = String((e && e.message) || e).toLowerCase();
+    if (!navigator.onLine) return "You are offline, so Gemini is not available. The offline Assistant still works.";
+    if (/429|quota|rate|exhaust/.test(m)) return "Gemini is a bit busy right now (free limit reached). Please try again in a minute.";
+    if (/app.?check|appcheck|403|permission|api.?key/.test(m)) return "Gemini could not verify this app right now. Please reload and try again in a moment.";
+    if (/timeout/.test(m)) return "Gemini took too long to answer. Please try again.";
+    return "Gemini is not reachable right now. Please try again later.";
+}
 function asSend(text) {
     text = String(text || "").trim().slice(0, 300);
     if (!text || asBusy) return;
@@ -5909,9 +5955,14 @@ function asSend(text) {
     asAdd("me", { text });
     $("#asInput").value = "";
     const dots = asAdd("bot", { text: "…" });
-    setTimeout(() => {
+    setTimeout(async () => {
         let res;
         try { res = asReply(text); } catch (e) { console.error(e); res = { text: "Something went wrong. Please try again." }; }
+        if (res.unknown && aiOn() && navigator.onLine) {
+            dots.querySelector(".as-text").textContent = "✨ Thinking…";
+            try { res = { text: await aiAsk(text) + "\n\n✨ Gemini AI" }; }
+            catch (e) { console.warn("AI", e); res = Object.assign({}, res, { text: aiErrText(e) + " 🤔" }); }
+        }
         dots.remove();
         asAdd("bot", res);
         asBusy = false;
@@ -5925,6 +5976,8 @@ function asOpen() {
     }
     setTimeout(() => { try { $("#asInput").focus({ preventScroll: true }); } catch {} }, 60);
 }
+$("#asAiToggle").checked = aiOn();
+$("#asAiToggle").addEventListener("change", e => { store.set("nexoraAI", e.target.checked); toast(e.target.checked ? "Gemini AI on ✨" : "Gemini AI off"); });
 $("#asForm").addEventListener("submit", e => { e.preventDefault(); asSend($("#asInput").value); });
 $("#asChips").replaceChildren(...["Add task tomorrow: finish assignment", "Remind me to call mom tomorrow at 5pm", "Spent 500 on lunch", "How much did I spend this week?", "What is pending today?", "Show my bills", "help"].map(t => h("button", { type: "button", class: "as-chip", text: t, onclick: () => asSend(t) })));
 

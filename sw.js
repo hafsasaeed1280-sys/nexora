@@ -1,5 +1,5 @@
 /* Nexora service worker: makes the app load offline */
-const CACHE = "nexora-v36";
+const CACHE = "nexora-v37";
 const FILES = [
   "./",
   "./index.html",
