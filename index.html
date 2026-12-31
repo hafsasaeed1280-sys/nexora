@@ -7,19 +7,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nexora">
-<meta property="og:title" content="Nexora - Smart Digital Workspace">
-<meta property="og:description" content="Tasks, habits, reminders, expenses, notes, CV builder and more, all in one beautiful workspace. Works offline and syncs across devices.">
+<meta property="og:title" content="Nexora - All-in-One Life App">
+<meta property="og:description" content="Your all-in-one life app: tasks, habits, money, notes, goals, reminders, CV builder and an AI assistant. Free, works offline and syncs across devices.">
 <meta property="og:url" content="https://hafsasaeed1280-sys.github.io/nexora/">
 <meta property="og:image" content="https://hafsasaeed1280-sys.github.io/nexora/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Nexora - Smart Digital Workspace">
-<meta name="twitter:description" content="Tasks, habits, reminders, expenses, notes, CV builder and more, all in one beautiful workspace.">
+<meta name="twitter:title" content="Nexora - All-in-One Life App">
+<meta name="twitter:description" content="Your all-in-one life app: tasks, habits, money, notes, goals, AI assistant and more.">
 <meta name="twitter:image" content="https://hafsasaeed1280-sys.github.io/nexora/og-image.png">
 <meta name="theme-color" content="#0b0b12">
-<meta name="description" content="Nexora - your smart digital workspace for profiles, tasks, notes, messages and focus.">
-<title>Nexora | Smart Digital Workspace</title>
+<meta name="description" content="Nexora - your all-in-one life app: tasks, habits, money, notes, goals, reminders, CV builder and an AI assistant.">
+<title>Nexora | All-in-One Life App</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='56' y='56' width='400' height='400' rx='108' fill='url(%23g)'/%3E%3Cpath d='M176 352V166L336 352V166' fill='none' stroke='%23fff' stroke-width='42' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='336' cy='150' r='44' fill='%23fbbf24' opacity='.28'/%3E%3Ccircle cx='336' cy='150' r='27' fill='%23fbbf24'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1059,7 +1059,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
 </head>
 
 <body>
-<div id="splash" aria-hidden="true"><div class="splash-in"><div class="splash-logo"><svg viewBox="110 100 292 292" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="splash-name">Nexora</div><div class="splash-sub">Smart Digital Workspace</div><div class="splash-bar"><i></i></div></div></div>
+<div id="splash" aria-hidden="true"><div class="splash-in"><div class="splash-logo"><svg viewBox="110 100 292 292" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="splash-name">Nexora</div><div class="splash-sub">All-in-One Life App</div><div class="splash-bar"><i></i></div></div></div>
 <script>
 (function () {
     var t0 = Date.now(), s = document.getElementById("splash");
@@ -3254,7 +3254,7 @@ function renderTimer() {
     $("#timeText").textContent = fmtTime(remaining);
     $("#ringFg").style.strokeDashoffset = CIRC * (1 - remaining / MODES[mode]);
     $("#timerStart").textContent = running ? "Pause" : "Start";
-    document.title = running ? fmtTime(remaining) + " · Nexora" : "Nexora | Smart Digital Workspace";
+    document.title = running ? fmtTime(remaining) + " · Nexora" : "Nexora | All-in-One Life App";
 }
 
 function renderSessions() {
@@ -3390,7 +3390,7 @@ function applyData(d, withTheme) {
 
 const SHARE_URL = "https://hafsasaeed1280-sys.github.io/nexora/";
 $("#shareBtn").addEventListener("click", async () => {
-    const data = { title: "Nexora - Smart Digital Workspace", text: "Check out Nexora, a smart digital workspace I built: tasks, habits, reminders, expenses, notes and more.", url: SHARE_URL };
+    const data = { title: "Nexora - All-in-One Life App", text: "Check out Nexora, an all-in-one life app I built: tasks, habits, money, notes, goals and an AI assistant, all in one place.", url: SHARE_URL };
     try {
         if (navigator.share) { await navigator.share(data); return; }
     } catch (e) { if (e && e.name === "AbortError") return; }
@@ -3796,7 +3796,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.37";
+const APP_VERSION = "1.38";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
