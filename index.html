@@ -21,7 +21,7 @@
 <meta name="description" content="Nexora - your all-in-one life app: tasks, habits, money, notes, goals, reminders, CV builder and an AI assistant.">
 <title>Nexora | All-in-One Life App</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='56' y='56' width='400' height='400' rx='108' fill='url(%23g)'/%3E%3Cpath d='M176 352V166L336 352V166' fill='none' stroke='%23fff' stroke-width='42' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='336' cy='150' r='44' fill='%23fbbf24' opacity='.28'/%3E%3Ccircle cx='336' cy='150' r='27' fill='%23fbbf24'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22132 98 248 296%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23a78bfa%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%237c5cf6%22/%3E%3Cstop offset=%221%22 stop-color=%22%233b82f6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M176 352V166L336 352V166%22 fill=%22none%22 stroke=%22url%28%23g%29%22 stroke-width=%2264%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Ccircle cx=%22336%22 cy=%22150%22 r=%2234%22 fill=%22%23fbbf24%22/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -117,7 +117,7 @@ body::before {
     z-index: 2;
 }
 [data-theme="light"] body::before { opacity: .10; }
-@media print { body::before { display: none; } }
+body::before { display: none !important; }
 
 .brand {
     display: flex;
@@ -132,13 +132,9 @@ body::before {
 .logo {
     width: 38px;
     height: 38px;
-    border-radius: 11px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
     display: grid;
     place-items: center;
-    color: #fff;
-    font-weight: 800;
-    box-shadow: 0 6px 18px rgba(var(--accent-rgb), .45);
+    filter: drop-shadow(0 4px 10px rgba(var(--accent-rgb), .45));
 }
 
 .nav-btn {
@@ -737,10 +733,10 @@ html[dir="rtl"] .demo-bar { left: auto; right: 270px; }
     background: radial-gradient(circle at 50% 38%, #2a1b5e 0%, #0b0b12 62%); transition: opacity .5s ease, visibility .5s; }
 #splash.hide { opacity: 0; visibility: hidden; }
 .splash-in { text-align: center; }
-.splash-logo { width: 96px; height: 96px; margin: 0 auto 18px; border-radius: 28px; display: grid; place-items: center;
-    background: linear-gradient(135deg, #8b5cf6, #3b82f6); box-shadow: 0 0 0 0 rgba(139,92,246,.5), 0 18px 60px rgba(124,58,237,.55);
-    animation: splashPop .7s cubic-bezier(.2,.9,.3,1.2) both, splashPulse 1.6s ease-in-out .7s infinite; }
-.splash-logo svg { width: 58px; height: 58px; }
+.splash-logo { width: 110px; height: 110px; margin: 0 auto 18px; display: grid; place-items: center;
+    filter: drop-shadow(0 10px 30px rgba(124,58,237,.55));
+    animation: splashPop .7s cubic-bezier(.2,.9,.3,1.2) both; }
+.splash-logo svg { width: 100%; height: 100%; }
 .splash-name { font-size: 2rem; font-weight: 800; letter-spacing: .02em; animation: splashUp .6s ease .25s both; }
 .splash-sub { color: #b9b4d6; margin-top: 4px; font-size: .95rem; animation: splashUp .6s ease .4s both; }
 .splash-bar { width: 140px; height: 4px; margin: 26px auto 0; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; animation: splashUp .6s ease .5s both; }
@@ -770,8 +766,8 @@ html[dir="rtl"] .demo-bar { left: auto; right: 270px; }
 .focus-card h3 { margin: 0; }
 .focus-card .fc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .about-hero { text-align: center; }
-.about-hero .logo-big { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 20px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; box-shadow: 0 8px 24px rgba(var(--accent-rgb), .4); }
-.about-hero .logo-big svg { width: 44px; height: 44px; }
+.about-hero .logo-big { width: 84px; height: 84px; margin: 0 auto 12px; display: grid; place-items: center; filter: drop-shadow(0 8px 20px rgba(124,58,237,.45)); }
+.about-hero .logo-big svg { width: 100%; height: 100%; }
 .about-ver { color: var(--muted); font-size: .85rem; }
 .about-list { margin: 8px 0 0; padding-left: 4px; list-style: none; display: grid; gap: 10px; }
 #fbText { width: 100%; resize: vertical; }
@@ -938,8 +934,8 @@ kbd {
 html.locked #lockScreen { display: flex; }
 html.locked body { overflow: hidden; }
 .lock-box { width: min(340px, 100%); text-align: center; }
-.lock-box .logo-big { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 20px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 40px rgba(124,58,237,.4); }
-.lock-box .logo-big svg { width: 46px; height: 46px; }
+.lock-box .logo-big { width: 84px; height: 84px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 10px 30px rgba(124,58,237,.45)); }
+.lock-box .logo-big svg { width: 100%; height: 100%; }
 .lock-box h2 { margin: 0 0 4px; }
 .lock-box input { text-align: center; letter-spacing: .5em; font-size: 1.3rem; margin-top: 14px; }
 .lock-msg { min-height: 1.3em; margin: 8px 0 0; font-size: .85rem; color: var(--danger); }
@@ -1055,11 +1051,67 @@ html[dir="rtl"] .dot { margin-right: 0; margin-left: 8px; }
 html[dir="rtl"] kbd { direction: ltr; unicode-bidi: isolate; }
 html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir="rtl"] input[type="tel"] { direction: ltr; text-align: right; }
 @media (max-width: 860px) { html[dir="rtl"] body::before { left: 50%; } html[dir="rtl"] .fab { left: 16px; right: auto; } html[dir="rtl"] .sidebar { border-left: 0; } .lang-btn-text { display: none; } }
+
+/* ---- calm dashboard (v1.39) ---- */
+#view-dashboard .hero { background: none; border: 0; box-shadow: none; padding: 8px 2px 18px; margin-bottom: 6px; }
+#view-dashboard .hero h1 { font-size: 2rem; letter-spacing: -.01em; }
+#view-dashboard .hero p { font-size: 1rem; margin-top: 4px; }
+#view-dashboard .stats { grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+#view-dashboard .stat { display: block; padding: 20px 22px; }
+#view-dashboard .stat .ico { display: none; }
+#view-dashboard .stat .num { font-size: 1.9rem; }
+#view-dashboard .stat .lbl { font-size: .85rem; margin-top: 6px; }
+.dash-grid { gap: 22px; align-items: start; }
+.dash-grid .card, .dash-side .card { padding: 22px; }
+.dash-side { gap: 22px; }
+.dash-week .bars { height: 170px; }
+.week-pair { grid-template-columns: 1fr; }
+.week-pair[data-show="habits"] > div:nth-child(2), .week-pair[data-show="money"] > div:nth-child(1) { display: none; }
+.week-pair strong { display: none; }
+.seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--card2); border: 1px solid var(--border); margin: 8px 0 12px; }
+.seg button { border: 0; background: none; color: var(--muted); padding: 6px 14px; border-radius: 8px; font-size: .85rem; cursor: pointer; }
+.seg button.on { background: rgba(var(--accent-rgb), .25); color: var(--text); }
+#profileTip:empty { display: none; }
+@media (max-width: 860px) { #view-dashboard .stats { gap: 10px; } #view-dashboard .stat { padding: 14px 12px; } #view-dashboard .stat .num { font-size: 1.25rem; } #view-dashboard .stat .lbl { font-size: .75rem; } #view-dashboard .hero h1 { font-size: 1.6rem; } .dash-grid { gap: 16px; } }
+
+/* ---- colourful feature icons (v1.39) ---- */
+[data-view="dashboard"] { --c: #8b5cf6; }
+[data-view="assistant"] { --c: #a78bfa; }
+[data-view="tasks"] { --c: #22c55e; }
+[data-view="goals"] { --c: #f43f5e; }
+[data-view="reminders"] { --c: #f59e0b; }
+[data-view="calendar"] { --c: #3b82f6; }
+[data-view="focus"] { --c: #ef4444; }
+[data-view="habits"] { --c: #f97316; }
+[data-view="expenses"] { --c: #10b981; }
+[data-view="bills"] { --c: #eab308; }
+[data-view="journal"] { --c: #ec4899; }
+[data-view="notes"] { --c: #06b6d4; }
+[data-view="profile"] { --c: #6366f1; }
+[data-view="cv"] { --c: #14b8a6; }
+[data-view="writer"] { --c: #8b5cf6; }
+[data-view="settings"] { --c: #94a3b8; }
+.nav-btn .ic { width: 27px; height: 27px; border-radius: 8px; background: color-mix(in srgb, var(--c, #94a3b8) 15%, transparent); }
+.nav-btn .ic svg { stroke: var(--c, currentColor); }
+.nav-btn.active .ic { background: color-mix(in srgb, var(--c, var(--accent)) 28%, transparent); }
+.nav-btn.active .ic svg { stroke: var(--c, var(--accent)); }
+.nav-btn { gap: 11px; padding: 3px 10px; }
+.explore { margin-top: 30px; }
+.explore h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.explore > p { margin: 0 0 14px; font-size: .9rem; }
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 14px; }
+.ex-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); color: var(--text); cursor: pointer; text-align: left; font-size: .92rem; font-weight: 600; transition: transform .15s, border-color .15s; }
+.ex-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.ex-ic { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 85%, #fff 0%), color-mix(in srgb, var(--c) 55%, #000)); box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 35%, transparent); }
+.ex-ic svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ex-tile small { display: block; font-weight: 400; color: var(--muted); font-size: .78rem; margin-top: 2px; }
+@media (max-width: 860px) { .ex-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .ex-tile { padding: 14px; } }
 </style>
 </head>
 
 <body>
-<div id="splash" aria-hidden="true"><div class="splash-in"><div class="splash-logo"><svg viewBox="110 100 292 292" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="splash-name">Nexora</div><div class="splash-sub">All-in-One Life App</div><div class="splash-bar"><i></i></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="nxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset=".5" stop-color="#7c5cf6"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs></svg>
+<div id="splash" aria-hidden="true"><div class="splash-in"><div class="splash-logo"><svg viewBox="132 98 248 296" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="url(#nxg)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="150" r="34" fill="#fbbf24"/></svg></div><div class="splash-name">Nexora</div><div class="splash-sub">All-in-One Life App</div><div class="splash-bar"><i></i></div></div></div>
 <script>
 (function () {
     var t0 = Date.now(), s = document.getElementById("splash");
@@ -1134,7 +1186,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
 </div>
 <div id="lockScreen" role="dialog" aria-modal="true" aria-label="Nexora is locked">
     <form class="lock-box" id="lockForm" autocomplete="off">
-        <div class="logo-big"><svg viewBox="110 100 292 292" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="150" r="40" fill="#fbbf24"/></svg></div>
+        <div class="logo-big"><svg viewBox="132 98 248 296" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="url(#nxg)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="150" r="34" fill="#fbbf24"/></svg></div>
         <h2>Nexora is locked</h2>
         <p style="margin:0">Enter your PIN to continue.</p>
         <input id="lockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="PIN">
@@ -1146,7 +1198,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
 <div class="app">
 
     <aside class="sidebar" aria-label="Main navigation">
-        <div class="brand"><div class="logo"><svg viewBox="110 100 292 292" width="26" height="26" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="150" r="40" fill="#fbbf24"/></svg></div><span class="brand-text">Nexora<small>Smart Workspace</small></span></div>
+        <div class="brand"><div class="logo"><svg width="34" height="34" viewBox="132 98 248 296" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="url(#nxg)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="150" r="34" fill="#fbbf24"/></svg></div><span class="brand-text">Nexora<small>Smart Workspace</small></span></div>
         <nav class="nav-scroll">
         <button class="nav-btn" data-view="dashboard"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span class="lb">Dashboard</span></button>
         <button class="nav-btn mob-hide" data-view="assistant"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></span>Assistant</button>
@@ -1221,7 +1273,6 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
                 </div>
                 <div class="row" style="margin:0">
                     <button class="btn primary" data-go="tasks">+ New task</button>
-                    <button class="btn" data-go="writer">Write a message</button>
                 </div>
             </div>
 
@@ -1230,8 +1281,8 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
             <div class="dash-grid">
                 <div class="card dash-week">
                     <div class="inline" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0 0 2px">This week</h3><div class="inline"><button class="btn" id="badgeBtn" type="button" style="padding:6px 12px">🏆 <span id="badgeCount">0</span></button><button class="btn" id="reviewBtn" type="button" style="padding:6px 12px">Weekly review</button></div></div>
-                    <p style="margin:0 0 6px">Your last 7 days at a glance.</p>
-                    <div class="week-pair">
+                    <div class="seg" id="weekSeg" role="tablist"><button type="button" class="on" data-w="habits">Habits</button><button type="button" data-w="money">Money</button></div>
+                    <div class="week-pair" id="weekPair" data-show="habits">
                         <div>
                             <strong>Habits completed</strong>
                             <div class="bars" id="weekHabits"></div>
@@ -1258,6 +1309,11 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
                         <p id="profileTip" style="margin:10px 0 0;font-size:.85rem"></p>
                     </div>
                 </div>
+            </div>
+            <div class="explore">
+                <h3>Everything in Nexora</h3>
+                <p>Pick what you need. It is all here.</p>
+                <div class="ex-grid" id="exGrid"></div>
             </div>
         </section>
 
@@ -1781,7 +1837,7 @@ html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="url"], html[dir
         <!-- Settings -->
         <section class="view" id="view-about">
             <div class="card about-hero">
-                <div class="logo-big"><svg viewBox="110 100 292 292" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                <div class="logo-big"><svg viewBox="132 98 248 296" aria-hidden="true"><path d="M176 352V166L336 352V166" fill="none" stroke="url(#nxg)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/><circle cx="336" cy="150" r="34" fill="#fbbf24"/></svg></div>
                 <h2>Nexora</h2>
                 <p>Your smart digital workspace for tasks, notes, habits, money, goals and more.</p>
                 <p class="about-ver" id="aboutVer"></p>
@@ -2735,12 +2791,9 @@ function renderDashboard() {
         : "You have " + pending + " pending task" + (pending === 1 ? "" : "s") + ". Let's get them done.";
 
     const stats = [
-        ["📌", pending, "Pending tasks"],
-        ["✅", done, "Completed"],
-        ["⏰", upcomingCount(), "Upcoming reminders"],
-        ["✨", habitsToday(), "Habits done today"],
-        ["💸", money(monthSpent()), "Spent this month"],
-        ["🔥", sess, "Focus sessions today"]
+        ["", pending, "Pending tasks"],
+        ["", habitsToday(), "Habits done today"],
+        ["", money(monthSpent()), "Spent this month"]
     ];
     const box = $("#stats");
     box.replaceChildren(...stats.map(s =>
@@ -2754,7 +2807,7 @@ function renderDashboard() {
 
     const up = $("#upNext");
     const nextTasks = sortTasks(tasks.filter(t => !t.done)).slice(0, 3);
-    const nextRems = reminders.filter(r => !r.fired).sort((x, y) => remTime(x) - remTime(y)).slice(0, 2);
+    const nextRems = reminders.filter(r => !r.fired).sort((x, y) => remTime(x) - remTime(y)).slice(0, 1);
     const rows = nextTasks.map(t => h("li", {},
         h("span", { text: "📌 " + t.text, style: "overflow-wrap:anywhere" }),
         h("span", { class: "badge " + (t.priority || "medium"), text: t.due ? fmtDate(t.due) : (t.priority || "medium") })))
@@ -2764,13 +2817,28 @@ function renderDashboard() {
     up.replaceChildren(...(rows.length ? rows : [h("li", {}, h("span", { text: "Nothing pending right now 🎉" }))]));
 
     renderDashHabits();
+    renderExplore();
 
     const pct = profileCompleteness();
-    $("#profileTip").textContent = pct < 100
+    $("#profileTip").textContent = pct < 50
         ? "Tip: your profile is " + pct + "% complete. Fill it in to save time on forms and messages."
-        : "Your profile is complete. Nice work!";
+        : "";
 }
 
+const EXPLORE = [["assistant", "Assistant", "Ask or add by chat"], ["tasks", "Tasks", "To-dos and due dates"], ["goals", "Goals", "Track big targets"], ["reminders", "Reminders", "Never forget"], ["calendar", "Calendar", "See your month"], ["focus", "Focus", "Timer for deep work"], ["habits", "Habits", "Build streaks"], ["expenses", "Expenses", "Money in and out"], ["bills", "Bills", "Due dates"], ["journal", "Journal", "Daily thoughts"], ["notes", "Notes", "Quick notes"], ["cv", "CV Builder", "Make your CV"], ["writer", "Writer", "Message templates"], ["profile", "Smart Profile", "Your details, once"]];
+function renderExplore() {
+    const g = $("#exGrid");
+    if (!g || g.dataset.done) return;
+    g.dataset.done = "1";
+    g.replaceChildren(...EXPLORE.map(([v, t, d]) => {
+        const src = document.querySelector('.sidebar .nav-btn[data-view="' + v + '"] .ic svg');
+        const b = h("button", { type: "button", class: "ex-tile", "data-view-go": v, style: "--c:" + ({ assistant: "#a78bfa", tasks: "#22c55e", goals: "#f43f5e", reminders: "#f59e0b", calendar: "#3b82f6", focus: "#ef4444", habits: "#f97316", expenses: "#10b981", bills: "#eab308", journal: "#ec4899", notes: "#06b6d4", cv: "#14b8a6", writer: "#8b5cf6", profile: "#6366f1" })[v], onclick: () => go(v) });
+        const ic = h("span", { class: "ex-ic" });
+        if (src) ic.innerHTML = src.outerHTML;
+        b.append(ic, h("span", {}, t, h("small", { text: d })));
+        return b;
+    }));
+}
 /* ============ Smart Profile ============ */
 function profileCompleteness() {
     const p = getProfile();
@@ -3796,7 +3864,7 @@ $("#expCsv").addEventListener("click", () => {
     toast("CSV downloaded");
 });
 
-const APP_VERSION = "1.38";
+const APP_VERSION = "1.39";
 $("#appVer").textContent = "Version " + APP_VERSION;
 $("#aboutVer").textContent = "Version " + APP_VERSION + " · Built by Hafsa";
 
@@ -4545,6 +4613,12 @@ function checkHabitReminders() {
 }
 
 /* ============ Weekly chart ============ */
+document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("#weekSeg button");
+    if (!b) return;
+    $$("#weekSeg button").forEach(x => x.classList.toggle("on", x === b));
+    $("#weekPair").dataset.show = b.dataset.w;
+});
 function renderWeek() {
     const now = new Date();
     const days = [];
