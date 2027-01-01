@@ -1,13 +1,12 @@
 /* Nexora service worker: makes the app load offline */
-const CACHE = "nexora-v40";
+const CACHE = "nexora-v41";
 const FILES = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "./n-icon-192.png",
+  "./n-icon-512.png",
+  "./n-apple.png"
 ];
 
 self.addEventListener("install", event => {
